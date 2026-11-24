@@ -1,0 +1,16 @@
+Terminal 1: Backend
+
+Öffne in VS Code das Terminal mit Strg+Ö.
+Tippe nacheinander:
+cd backend
+.venv\Scripts\activate
+uvicorn main:app --reload
+Es läuft, wenn dort "Uvicorn running on http://127.0.0.1:8000" steht. Prüfe im Browser http://127.0.0.1:8000/docs.
+
+Terminal 2: Frontend
+
+Klicke im Terminal-Bereich auf das +, um ein zweites Terminal zu öffnen.
+Tippe nacheinander:
+cd frontend
+npm run dev
+Es läuft, wenn dort eine Adresse wie http://localhost:5173 steht. Öffne sie im Browser.
