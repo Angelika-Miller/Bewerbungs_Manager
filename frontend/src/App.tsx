@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJobs } from './api'
 import type { Job } from './types'
 
-
-function App(){
+function App() {
   const [jobs, setJobs] = useState<Job[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -12,7 +11,7 @@ function App(){
       .then(setJobs)
       .catch(() => setError('Backend nicht erreichbar'))
   }, [])
-return (
+  return (
     <main>
       <h1>Bewerbungs-Manager</h1>
 
