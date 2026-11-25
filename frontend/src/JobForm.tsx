@@ -1,39 +1,39 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { createJob } from './api'
-import type {Job, Status} from './types'
+import type { Job, Status } from './types'
+import { STATUS_LABELS, STATUSES } from './status'
 
-interface JobFormProps{
-    onCreated: (job: Job) => void
+interface JobFormProps {
+  onCreated: (job: Job) => void
 }
 
 function JobForm({ onCreated }: JobFormProps) {
-    const [company, setCompany] = useState('')
-    const [location, setLocation] = useState('')
-    const [status, setStatus] = useState<Status>('open')
-    const [error, setError] = useState<string | null>(null)
+  const [company, setCompany] = useState('')
+  const [location, setLocation] = useState('')
+  const [status, setStatus] = useState<Status>('open')
+  const [error, setError] = useState<string | null>(null)
 
-    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault()
-        try{
-            const job = await createJob({
-                company,
-                location: location || null,
-                status,
-                
-            })
-            onCreated(job)
-            setCompany('')
-            setLocation('')
-            setStatus('open')
-            setError(null)
-        } catch {
-            setError('Speichern fehlgeschlagen')
-        }        
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    try {
+      const job = await createJob({
+        company,
+        location: location || null,
+        status,
+      })
+      onCreated(job)
+      setCompany('')
+      setLocation('')
+      setStatus('open')
+      setError(null)
+    } catch {
+      setError('Speichern fehlgeschlagen')
     }
+  }
 
-    return(
-  <form onSubmit={handleSubmit}>
+  return (
+    <form onSubmit={handleSubmit}>
       <label>
         Firma
         <input
@@ -55,16 +55,18 @@ function JobForm({ onCreated }: JobFormProps) {
           value={status}
           onChange={(event) => setStatus(event.target.value as Status)}
         >
-          <option value="open">Offen</option>
-          <option value="applied">Beworben</option>
-          <option value="rejected">Abgelehnt</option>
-          <option value="interview">Vorstellungsgespräch</option>
+          {' '}
+          {STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {STATUS_LABELS[value]}
+            </option>
+          ))}
         </select>
       </label>
       <button type="submit">Hinzufügen</button>
       {error && <p>{error}</p>}
-    </form>       
-    )
+    </form>
+  )
 }
 
 export default JobForm

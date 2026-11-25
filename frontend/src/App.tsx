@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJobs } from './api'
 import type { Job } from './types'
 import JobForm from './JobForm'
+import StatusBadge from './StatusBadge'
 
 function App() {
   const [jobs, setJobs] = useState<Job[]>([])
@@ -31,7 +32,9 @@ function App() {
             <tr key={job.id}>
               <td>{job.company}</td>
               <td>{job.location}</td>
-              <td>{job.status}</td>
+              <td>
+                <StatusBadge status={job.status} />
+              </td>
             </tr>
           ))}
         </tbody>
