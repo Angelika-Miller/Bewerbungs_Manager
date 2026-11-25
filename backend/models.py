@@ -25,3 +25,7 @@ class JobCreate(JobBase):
 
 class Job(JobBase):
     id: int
+
+class StatusUpdate(BaseModel):
+    status: Status
+
