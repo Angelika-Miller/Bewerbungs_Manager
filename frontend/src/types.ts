@@ -12,3 +12,9 @@ export interface Job {
   location: string | null
   description: string | null
 }
+
+export interface JobCreate {
+    company: string
+    location: string | null
+    status: Status
+}

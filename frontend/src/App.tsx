@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getJobs } from './api'
 import type { Job } from './types'
+import JobForm from './JobForm'
 
 function App() {
   const [jobs, setJobs] = useState<Job[]>([])
@@ -16,7 +17,7 @@ function App() {
       <h1>Bewerbungs-Manager</h1>
 
       {error && <p>{error}</p>}
-
+      <JobForm onCreated={(job) => setJobs((current) => [...current, job])} />
       <table>
         <thead>
           <tr>
