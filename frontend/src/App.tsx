@@ -1,7 +1,41 @@
+import { useEffect, useState } from 'react'
+import { getJobs } from './api'
+import type { Job } from './types'
+
+
 function App(){
-  return(
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getJobs()
+      .then(setJobs)
+      .catch(() => setError('Backend nicht erreichbar'))
+  }, [])
+return (
     <main>
       <h1>Bewerbungs-Manager</h1>
+
+      {error && <p>{error}</p>}
+
+      <table>
+        <thead>
+          <tr>
+            <th>Firma</th>
+            <th>Standort</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {jobs.map((job) => (
+            <tr key={job.id}>
+              <td>{job.company}</td>
+              <td>{job.location}</td>
+              <td>{job.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </main>
   )
 }
