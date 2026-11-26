@@ -3,15 +3,18 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app_state import get_repository, state, storage_location
 from config import AppConfig, ConfigStatus, StorageType, load_config, save_config
+from export import jobs_to_xlsx
 from models import Job, JobCreate, StatusUpdate
 from repositories.base import JobRepository
 
 Repository = Annotated[JobRepository, Depends(get_repository)]
+
+XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @asynccontextmanager
@@ -66,6 +69,15 @@ def update_config(config: AppConfig) -> ConfigStatus:
     )
     return ConfigStatus(
         configured=True, storage=config.storage, location=location, message=message
+    )
+
+
+@app.get("/export/jobs.xlsx")
+def export_jobs(repository: Repository) -> Response:
+    return Response(
+        content=jobs_to_xlsx(repository.get_jobs()),
+        media_type=XLSX_MEDIA_TYPE,
+        headers={"Content-Disposition": 'attachment; filename="bewerbungen.xlsx"'},
     )
 
 

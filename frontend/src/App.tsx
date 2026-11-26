@@ -67,7 +67,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<JobsPage />} />
-          <Route path="/statistik" element={<StatisticsPage />} />
+          <Route path="/statistik" element={<StatisticsPage theme={theme} />} />
           <Route path="/ats" element={<AtsPage />} />
           <Route
             path="/einstellungen"

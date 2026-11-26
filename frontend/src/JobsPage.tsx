@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getJobs } from './api'
+import { downloadJobsExcel, getJobs } from './api'
 import { EMPTY_FILTER, matchesFilter } from './filter'
 import type { JobFilterValues } from './filter'
 import JobDetail from './JobDetail'
@@ -55,9 +55,22 @@ function JobsPage() {
 
           <JobFilter value={filter} onChange={setFilter} />
 
-          <p>
-            {visibleJobs.length} von {jobs.length} Bewerbungen
-          </p>
+          <div className="list-header">
+            <p>
+              {visibleJobs.length} von {jobs.length} Bewerbungen
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                downloadJobsExcel().catch(() =>
+                  setError('Excel-Export fehlgeschlagen'),
+                )
+              }
+              disabled={jobs.length === 0}
+            >
+              Als Excel exportieren
+            </button>
+          </div>
 
           <table>
             <thead>

@@ -47,3 +47,23 @@ export function updateStatus(id: number, status: Status): Promise<Job> {
 export function deleteJob(id: number): Promise<void> {
   return request(`/jobs/${id}`, { method: 'DELETE' })
 }
+
+export async function downloadFile(path: string, fileName: string) {
+  const response = await fetch(`${API_URL}${path}`)
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`)
+  }
+  const url = URL.createObjectURL(await response.blob())
+  try {
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+export function downloadJobsExcel(): Promise<void> {
+  return downloadFile('/export/jobs.xlsx', 'bewerbungen.xlsx')
+}
