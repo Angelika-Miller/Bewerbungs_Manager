@@ -18,3 +18,22 @@ export interface JobCreate {
   location: string | null
   status: Status
 }
+
+export type StorageType = 'sqlite' | 'json' | 'sqlserver'
+
+export interface SqlServerSettings {
+  server: string
+  database: string
+}
+
+export interface AppConfig {
+  storage: StorageType
+  sqlserver: SqlServerSettings | null
+}
+
+export interface ConfigStatus {
+  configured: boolean
+  storage: StorageType | null
+  location: string | null
+  message: string | null
+}

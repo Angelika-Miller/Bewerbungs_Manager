@@ -1,12 +1,65 @@
-import { Route, Routes } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Route, Routes, useNavigate } from 'react-router'
+import { getConfig } from './api'
 import AtsPage from './AtsPage'
 import JobsPage from './JobsPage'
+import SetupPage from './SetupPage'
 import Sidebar from './Sidebar'
 import StatisticsPage from './StatisticsPage'
+import type { ConfigStatus } from './types'
 import { useTheme } from './useTheme'
 
 function App() {
   const { theme, toggleTheme } = useTheme()
+  const navigate = useNavigate()
+  const [config, setConfig] = useState<ConfigStatus | null>(null)
+  const [offline, setOffline] = useState(false)
+
+  const loadConfig = useCallback(() => {
+    getConfig()
+      .then((status) => {
+        setConfig(status)
+        setOffline(false)
+      })
+      .catch(() => setOffline(true))
+  }, [])
+
+  useEffect(() => {
+    loadConfig()
+  }, [loadConfig])
+
+  function handleSetupDone() {
+    loadConfig()
+    navigate('/')
+  }
+
+  if (offline) {
+    return (
+      <main>
+        <h1>Bewerbungs-Manager</h1>
+        <p role="alert">Das Backend ist nicht erreichbar.</p>
+        <button type="button" onClick={loadConfig}>
+          Erneut versuchen
+        </button>
+      </main>
+    )
+  }
+
+  if (config === null) {
+    return (
+      <main>
+        <p>Wird geladen</p>
+      </main>
+    )
+  }
+
+  if (!config.configured) {
+    return (
+      <main>
+        <SetupPage current={config} onDone={handleSetupDone} />
+      </main>
+    )
+  }
 
   return (
     <div className="layout">
@@ -16,6 +69,10 @@ function App() {
           <Route path="/" element={<JobsPage />} />
           <Route path="/statistik" element={<StatisticsPage />} />
           <Route path="/ats" element={<AtsPage />} />
+          <Route
+            path="/einstellungen"
+            element={<SetupPage current={config} onDone={handleSetupDone} />}
+          />
         </Routes>
       </main>
     </div>

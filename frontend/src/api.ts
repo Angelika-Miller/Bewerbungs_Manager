@@ -1,42 +1,49 @@
-import type { Job, JobCreate, Status } from './types'
+import type { AppConfig, ConfigStatus, Job, JobCreate, Status } from './types'
 
-const API_URL = 'http://127.0.0.1:8000'
+export const API_URL = import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''
 
-export async function getJobs(): Promise<Job[]> {
-  const response = await fetch(`${API_URL}/jobs`)
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, init)
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+    const body = await response.json().catch(() => null)
+    const detail =
+      typeof body?.detail === 'string' ? body.detail : `HTTP ${response.status}`
+    throw new Error(detail)
+  }
+  if (response.status === 204) {
+    return undefined as T
   }
   return response.json()
 }
 
-export async function createJob(job: JobCreate): Promise<Job> {
-  const response = await fetch(`${API_URL}/jobs`, {
-    method: 'POST',
+function jsonBody(method: string, body: unknown): RequestInit {
+  return {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(job),
-  })
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+    body: JSON.stringify(body),
   }
-  return response.json()
 }
 
-export async function updateStatus(id: number, status: Status): Promise<Job> {
-  const response = await fetch(`${API_URL}/jobs/${id}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status }),
-  })
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
-  }
-  return response.json()
+export function getConfig(): Promise<ConfigStatus> {
+  return request('/config')
 }
 
-export async function deleteJob(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/jobs/${id}`, { method: 'DELETE' })
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
-  }
+export function saveConfig(config: AppConfig): Promise<ConfigStatus> {
+  return request('/config', jsonBody('PUT', config))
+}
+
+export function getJobs(): Promise<Job[]> {
+  return request('/jobs')
+}
+
+export function createJob(job: JobCreate): Promise<Job> {
+  return request('/jobs', jsonBody('POST', job))
+}
+
+export function updateStatus(id: number, status: Status): Promise<Job> {
+  return request(`/jobs/${id}/status`, jsonBody('PATCH', { status }))
+}
+
+export function deleteJob(id: number): Promise<void> {
+  return request(`/jobs/${id}`, { method: 'DELETE' })
 }

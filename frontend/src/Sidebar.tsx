@@ -6,6 +6,7 @@ const LINKS = [
   { to: '/', label: 'Bewerbungen', icon: '📋' },
   { to: '/statistik', label: 'Statistik', icon: '📊' },
   { to: '/ats', label: 'ATS-Prüfung', icon: '🔍' },
+  { to: '/einstellungen', label: 'Einstellungen', icon: '⚙️' },
 ]
 
 interface SidebarProps {

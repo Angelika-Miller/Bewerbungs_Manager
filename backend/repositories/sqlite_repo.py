@@ -7,6 +7,7 @@ from pathlib import Path
 from models import Job, JobCreate, Status
 from repositories.base import JobRepository
 
+
 class SqliteRepository(JobRepository):
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -48,7 +49,7 @@ class SqliteRepository(JobRepository):
         data["keywords"] = json.loads(data["keywords"])
         return Job(**data)
 
-    def add_job(self, job:JobCreate) -> Job:
+    def add_job(self, job: JobCreate) -> Job:
         data = job.model_dump()
         data["keywords"] = json.dumps(job.keywords)
         with self._connect() as conn:

@@ -39,6 +39,12 @@
   color-scheme: dark;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -54,7 +60,8 @@ main {
 }
 
 form,
-section {
+section,
+.filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -196,4 +203,57 @@ dd {
 
 .sidebar-theme {
   margin-top: auto;
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: var(--space);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+}
+
+legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.choice {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 1rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.choice input {
+  margin-top: 0.25rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.setup-form {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.setup-form > button {
+  align-self: flex-start;
+}
+
+input[type='radio'] {
+  accent-color: var(--color-focus);
 }

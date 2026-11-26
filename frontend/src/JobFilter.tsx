@@ -9,7 +9,7 @@ interface JobFilterProps {
 
 function JobFilter({ value, onChange }: JobFilterProps) {
   return (
-    <div>
+    <div className="filter-bar">
       <label>
         Suche
         <input
