@@ -479,3 +479,100 @@ button.danger {
 button.danger:hover {
   background-color: var(--color-danger-hover);
 }
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+textarea {
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--color-text);
+  resize: vertical;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+button.secondary {
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+}
+
+button.secondary:hover {
+  background-color: var(--color-table-header);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.empty-state {
+  justify-content: center;
+  padding: calc(var(--space) * 2);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.job-dialog {
+  width: min(720px, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+}
+
+.job-dialog::backdrop {
+  background-color: rgb(0 0 0 / 45%);
+}
+
+.dialog-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space);
+  margin: 0;
+  padding: calc(var(--space) * 1.5);
+}
+
+.dialog-form h2 {
+  margin: 0;
+}
+
+.dialog-form .full {
+  grid-column: 1 / -1;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+  .dialog-form {
+    grid-template-columns: 1fr;
+  }
+}

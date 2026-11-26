@@ -77,6 +77,24 @@ class SqliteRepository(JobRepository):
                 return None
             return self._to_job(row)
 
+    def update_job(self, job_id: int, job: JobCreate) -> Job | None:
+        data = job.model_dump()
+        data["keywords"] = json.dumps(job.keywords)
+        data["id"] = job_id
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE jobs SET company = :company, contact_person = :contact_person,
+                    website = :website, status = :status, job_field = :job_field,
+                    keywords = :keywords, working_hours = :working_hours,
+                    location = :location, description = :description
+                WHERE id = :id
+                """,
+                data,
+            )
+            updated = cursor.rowcount > 0
+        return Job(id=job_id, **job.model_dump()) if updated else None
+
     def update_status(self, job_id: int, status: Status) -> Job | None:
         with self._connect() as conn:
             cursor = conn.execute(

@@ -17,8 +17,10 @@ export interface JobCreate {
   company: string
   location: string | null
   status: Status
+  contact_person?: string | null
   website?: string | null
   job_field?: string | null
+  keywords?: string[]
   working_hours?: string | null
   description?: string | null
 }

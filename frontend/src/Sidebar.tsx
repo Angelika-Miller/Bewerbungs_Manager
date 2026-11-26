@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
+import Icon from './Icon'
+import { ICONS } from './icons'
 import type { Theme } from './useTheme'
 
 const LINKS = [
-  { to: '/', label: 'Bewerbungen', icon: '📋' },
-  { to: '/stellensuche', label: 'Stellensuche', icon: '🌐' },
-  { to: '/statistik', label: 'Statistik', icon: '📊' },
-  { to: '/ats', label: 'ATS-Prüfung', icon: '🔍' },
-  { to: '/einstellungen', label: 'Einstellungen', icon: '⚙️' },
+  { to: '/', label: 'Bewerbungen', icon: ICONS.applications },
+  { to: '/stellensuche', label: 'Stellensuche', icon: ICONS.jobSearch },
+  { to: '/statistik', label: 'Statistik', icon: ICONS.statistics },
+  { to: '/ats', label: 'ATS-Prüfung', icon: ICONS.ats },
+  { to: '/einstellungen', label: 'Einstellungen', icon: ICONS.settings },
 ]
 
 interface SidebarProps {
@@ -39,7 +41,7 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
           aria-label={link.label}
           title={link.label}
         >
-          <span aria-hidden="true">{link.icon}</span>
+          <Icon src={link.icon} />
           {!collapsed && <span>{link.label}</span>}
         </NavLink>
       ))}
@@ -51,7 +53,7 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
         aria-label={themeLabel}
         title={themeLabel}
       >
-        <span aria-hidden="true">{theme === 'light' ? '🌙' : '☀️'}</span>
+        <Icon src={theme === 'light' ? ICONS.moon : ICONS.sun} />
         {!collapsed && <span>{themeLabel}</span>}
       </button>
     </nav>

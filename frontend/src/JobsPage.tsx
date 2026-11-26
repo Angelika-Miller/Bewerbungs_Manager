@@ -4,7 +4,7 @@ import { EMPTY_FILTER, matchesFilter } from './filter'
 import type { JobFilterValues } from './filter'
 import JobDetail from './JobDetail'
 import JobFilter from './JobFilter'
-import JobForm from './JobForm'
+import JobFormDialog from './JobFormDialog'
 import StatusBadge from './StatusBadge'
 import type { Job } from './types'
 
@@ -13,6 +13,7 @@ function JobsPage() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<JobFilterValues>(EMPTY_FILTER)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [editing, setEditing] = useState<Job | 'new' | null>(null)
 
   useEffect(() => {
     getJobs()
@@ -29,6 +30,23 @@ function JobsPage() {
     )
   }
 
+  function handleSaved(saved: Job) {
+    setJobs((current) =>
+      current.some((job) => job.id === saved.id)
+        ? current.map((job) => (job.id === saved.id ? saved : job))
+        : [...current, saved],
+    )
+    setEditing(null)
+  }
+
+  const knownJobFields = [
+    ...new Set(
+      jobs
+        .map((job) => job.job_field)
+        .filter((field): field is string => Boolean(field)),
+    ),
+  ]
+
   function removeJob(id: number) {
     setJobs((current) => current.filter((job) => job.id !== id))
     setSelectedId(null)
@@ -36,9 +54,16 @@ function JobsPage() {
 
   return (
     <>
-      <h1>Bewerbungen</h1>
+      <div className="page-header">
+        <h1>Bewerbungen</h1>
+        {!selectedJob && (
+          <button type="button" onClick={() => setEditing('new')}>
+            + Bewerbung hinzufügen
+          </button>
+        )}
+      </div>
 
-      {error && <p>{error}</p>}
+      {error && <p role="alert">{error}</p>}
 
       {selectedJob ? (
         <JobDetail
@@ -46,13 +71,10 @@ function JobsPage() {
           onBack={() => setSelectedId(null)}
           onUpdated={replaceJob}
           onDeleted={removeJob}
+          onEdit={() => setEditing(selectedJob)}
         />
       ) : (
         <>
-          <JobForm
-            onCreated={(job) => setJobs((current) => [...current, job])}
-          />
-
           <JobFilter value={filter} onChange={setFilter} />
 
           <div className="list-header">
@@ -61,6 +83,7 @@ function JobsPage() {
             </p>
             <button
               type="button"
+              className="secondary"
               onClick={() =>
                 downloadJobsExcel().catch(() =>
                   setError('Excel-Export fehlgeschlagen'),
@@ -72,35 +95,53 @@ function JobsPage() {
             </button>
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Firma</th>
-                <th>Standort</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleJobs.map((job) => (
-                <tr key={job.id}>
-                  <td>
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => setSelectedId(job.id)}
-                    >
-                      {job.company}
-                    </button>
-                  </td>
-                  <td>{job.location}</td>
-                  <td>
-                    <StatusBadge status={job.status} />
-                  </td>
+          {jobs.length === 0 ? (
+            <section className="empty-state">
+              <p>
+                Noch keine Bewerbungen. Lege die erste über „Bewerbung
+                hinzufügen“ an oder übernimm eine Stelle aus der Stellensuche.
+              </p>
+            </section>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>Firma</th>
+                  <th>Standort</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visibleJobs.map((job) => (
+                  <tr key={job.id}>
+                    <td>
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => setSelectedId(job.id)}
+                      >
+                        {job.company}
+                      </button>
+                    </td>
+                    <td>{job.location}</td>
+                    <td>
+                      <StatusBadge status={job.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </>
+      )}
+
+      {editing !== null && (
+        <JobFormDialog
+          job={editing === 'new' ? null : editing}
+          knownJobFields={knownJobFields}
+          onClose={() => setEditing(null)}
+          onSaved={handleSaved}
+        />
       )}
     </>
   )

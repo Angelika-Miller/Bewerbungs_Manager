@@ -45,6 +45,17 @@ class JsonRepository(JobRepository):
                 return job
         return None
 
+    def update_job(self, job_id: int, job: JobCreate) -> Job | None:
+        updated = Job(id=job_id, **job.model_dump())
+        with self._lock:
+            data = self._read()
+            for index, item in enumerate(data["jobs"]):
+                if item["id"] == job_id:
+                    data["jobs"][index] = updated.model_dump(mode="json")
+                    self._write(data)
+                    return updated
+        return None
+
     def update_status(self, job_id: int, status: Status) -> Job | None:
         with self._lock:
             data = self._read()

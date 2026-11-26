@@ -112,6 +112,14 @@ def add_job(job: JobCreate, repository: Repository) -> Job:
     return repository.add_job(job)
 
 
+@app.put("/jobs/{job_id}")
+def update_job(job_id: int, job: JobCreate, repository: Repository) -> Job:
+    updated = repository.update_job(job_id, job)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return updated
+
+
 @app.patch("/jobs/{job_id}/status")
 def update_status(job_id: int, update: StatusUpdate, repository: Repository) -> Job:
     job = repository.update_status(job_id, update.status)

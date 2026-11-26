@@ -11,9 +11,16 @@ interface JobDetailProps {
   onBack: () => void
   onUpdated: (job: Job) => void
   onDeleted: (id: number) => void
+  onEdit: () => void
 }
 
-function JobDetail({ job, onBack, onUpdated, onDeleted }: JobDetailProps) {
+function JobDetail({
+  job,
+  onBack,
+  onUpdated,
+  onDeleted,
+  onEdit,
+}: JobDetailProps) {
   const [error, setError] = useState<string | null>(null)
 
   async function handleStatusChange(status: Status) {
@@ -88,9 +95,14 @@ function JobDetail({ job, onBack, onUpdated, onDeleted }: JobDetailProps) {
           <dt>Beschreibung</dt>
           <dd className="description">{job.description ?? EMPTY}</dd>
         </dl>
-        <button type="button" className="danger" onClick={handleDelete}>
-          Löschen
-        </button>
+        <div className="detail-actions">
+          <button type="button" onClick={onEdit}>
+            Bearbeiten
+          </button>
+          <button type="button" className="danger" onClick={handleDelete}>
+            Löschen
+          </button>
+        </div>
       </section>
     </>
   )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Route, Routes, useNavigate } from 'react-router'
+import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { getConfig } from './api'
 import AtsPage from './AtsPage'
 import JobSearchPage from './JobSearchPage'
@@ -13,6 +13,7 @@ import { useTheme } from './useTheme'
 function App() {
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const location = useLocation()
   const [config, setConfig] = useState<ConfigStatus | null>(null)
   const [offline, setOffline] = useState(false)
 
@@ -67,7 +68,7 @@ function App() {
       <Sidebar theme={theme} onToggleTheme={toggleTheme} />
       <main>
         <Routes>
-          <Route path="/" element={<JobsPage />} />
+          <Route path="/" element={<JobsPage key={location.key} />} />
           <Route path="/statistik" element={<StatisticsPage theme={theme} />} />
           <Route path="/stellensuche" element={<JobSearchPage />} />
           <Route path="/ats" element={<AtsPage />} />

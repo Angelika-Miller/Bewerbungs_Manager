@@ -132,6 +132,18 @@ class SqlServerRepository(JobRepository):
             row = cursor.fetchone()
             return None if row is None else self._to_job(cursor, row)
 
+    def update_job(self, job_id: int, job: JobCreate) -> Job | None:
+        data = job.model_dump()
+        data["keywords"] = json.dumps(job.keywords, ensure_ascii=False)
+        assignments = ", ".join(f"{column} = ?" for column in COLUMNS)
+        with self._connect() as conn:
+            cursor = conn.execute(
+                f"UPDATE dbo.jobs SET {assignments} WHERE id = ?",
+                [data[column] for column in COLUMNS] + [job_id],
+            )
+            updated = cursor.rowcount > 0
+        return Job(id=job_id, **job.model_dump()) if updated else None
+
     def update_status(self, job_id: int, status: Status) -> Job | None:
         with self._connect() as conn:
             cursor = conn.execute(

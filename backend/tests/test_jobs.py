@@ -31,3 +31,24 @@ def test_ids_are_not_reused(configured_client: TestClient) -> None:
     client.delete(f"/jobs/{second}")
     third = client.post("/jobs", json={"company": "C"}).json()["id"]
     assert third > second > first
+
+
+def test_update_all_fields(configured_client: TestClient) -> None:
+    client = configured_client
+    job_id = client.post("/jobs", json={"company": "Exel"}).json()["id"]
+    changes = {
+        "company": "Excel GmbH",
+        "contact_person": "Frau Schmidt",
+        "website": "https://example.com",
+        "status": "applied",
+        "job_field": "Softwareentwicklung",
+        "keywords": ["C#", "SQL"],
+        "working_hours": "Vollzeit",
+        "location": "Ludwigsburg",
+        "description": "Zeile eins\nZeile zwei",
+    }
+    response = client.put(f"/jobs/{job_id}", json=changes)
+    assert response.status_code == 200
+    stored = client.get(f"/jobs/{job_id}").json()
+    assert stored == {"id": job_id, **changes}
+    assert client.put("/jobs/999", json=changes).status_code == 404

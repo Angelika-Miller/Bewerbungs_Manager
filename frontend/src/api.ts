@@ -49,6 +49,10 @@ export function createJob(job: JobCreate): Promise<Job> {
   return request('/jobs', jsonBody('POST', job))
 }
 
+export function updateJob(id: number, job: JobCreate): Promise<Job> {
+  return request(`/jobs/${id}`, jsonBody('PUT', job))
+}
+
 export function updateStatus(id: number, status: Status): Promise<Job> {
   return request(`/jobs/${id}/status`, jsonBody('PATCH', { status }))
 }
