@@ -17,6 +17,10 @@ export interface JobCreate {
   company: string
   location: string | null
   status: Status
+  website?: string | null
+  job_field?: string | null
+  working_hours?: string | null
+  description?: string | null
 }
 
 export type StorageType = 'sqlite' | 'json' | 'sqlserver'
@@ -36,4 +40,42 @@ export interface ConfigStatus {
   storage: StorageType | null
   location: string | null
   message: string | null
+}
+
+export type Severity = 'error' | 'warning' | 'info'
+
+export interface AtsIssue {
+  severity: Severity
+  message: string
+  page: number | null
+  snippet: string | null
+}
+
+export interface AtsResult {
+  page_count: number
+  word_count: number
+  issues: AtsIssue[]
+  pages: { number: number; text: string }[]
+}
+
+export interface JobOffer {
+  refnr: string
+  title: string
+  employer: string | null
+  location: string | null
+  job_field: string | null
+  published: string | null
+  url: string
+}
+
+export interface JobSearchResult {
+  total: number
+  page: number
+  offers: JobOffer[]
+}
+
+export interface JobOfferDetails {
+  refnr: string
+  description: string | null
+  working_hours: string | null
 }

@@ -1,0 +1,88 @@
+import base64
+
+import pytest
+import requests
+from fastapi.testclient import TestClient
+
+import jobs_api
+
+
+class FakeResponse:
+    def __init__(self, status_code: int, data: dict) -> None:
+        self.status_code = status_code
+        self._data = data
+
+    def json(self) -> dict:
+        return self._data
+
+
+SEARCH = {
+    "maxErgebnisse": "1",
+    "stellenangebote": [
+        {
+            "refnr": "10001-1002716922-S",
+            "titel": "Softwareentwickler C# (m/w/d)",
+            "beruf": "Softwareentwickler/in",
+            "arbeitgeber": "Beispiel GmbH",
+            "arbeitsort": {"plz": "10115", "ort": "Berlin"},
+            "aktuelleVeroeffentlichungsdatum": "2026-11-20",
+        },
+        {"titel": "ohne Referenznummer"},
+    ],
+}
+
+
+def test_search_maps_fields(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        calls.append((url, params, headers))
+        return FakeResponse(200, SEARCH)
+
+    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    result = client.get("/jobsearch", params={"was": "C#", "wo": "Berlin"}).json()
+
+    assert calls[0][1]["was"] == "C#"
+    assert calls[0][2]["X-API-Key"] == "jobboerse-jobsuche"
+    assert result["total"] == 1
+    offer = result["offers"][0]
+    assert offer["employer"] == "Beispiel GmbH"
+    assert offer["location"] == "10115 Berlin"
+    assert offer["url"].endswith("/jobdetail/10001-1002716922-S")
+
+
+def test_details_fall_back_to_v3(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code = base64.b64encode(b"10001-1002716922-S").decode()
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        if "/v4/" in url:
+            return FakeResponse(404, {})
+        assert url.endswith(code)
+        return FakeResponse(
+            200,
+            {
+                "stellenangebotsBeschreibung": "Wir suchen dich.",
+                "arbeitszeitmodelle": ["VOLLZEIT", "HEIMARBEIT_TELEARBEIT"],
+            },
+        )
+
+    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    details = client.get("/jobsearch/10001-1002716922-S").json()
+    assert details["description"] == "Wir suchen dich."
+    assert details["working_hours"] == "Vollzeit, Homeoffice"
+
+
+def test_unreachable_api_returns_502(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fake_get(*args, **kwargs):
+        raise requests.ConnectionError("offline")
+
+    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    response = client.get("/jobsearch", params={"was": "x"})
+    assert response.status_code == 502
+    assert "nicht erreichbar" in response.json()["detail"]

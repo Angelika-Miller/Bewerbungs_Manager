@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router'
 import { getConfig } from './api'
 import AtsPage from './AtsPage'
+import JobSearchPage from './JobSearchPage'
 import JobsPage from './JobsPage'
 import SetupPage from './SetupPage'
 import Sidebar from './Sidebar'
@@ -68,6 +69,7 @@ function App() {
         <Routes>
           <Route path="/" element={<JobsPage />} />
           <Route path="/statistik" element={<StatisticsPage theme={theme} />} />
+          <Route path="/stellensuche" element={<JobSearchPage />} />
           <Route path="/ats" element={<AtsPage />} />
           <Route
             path="/einstellungen"

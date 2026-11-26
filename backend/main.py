@@ -3,16 +3,26 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app_state import get_repository, state, storage_location
+from ats_check import AtsResult, InvalidPdfError, check_resume
 from config import AppConfig, ConfigStatus, StorageType, load_config, save_config
 from export import jobs_to_xlsx
+from jobs_api import (
+    JobOfferDetails,
+    JobSearchError,
+    JobSearchResult,
+    job_details,
+    search_jobs,
+)
 from models import Job, JobCreate, StatusUpdate
 from repositories.base import JobRepository
 
 Repository = Annotated[JobRepository, Depends(get_repository)]
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -111,3 +121,32 @@ def update_status(job_id: int, update: StatusUpdate, repository: Repository) -> 
 def delete_job(job_id: int, repository: Repository) -> None:
     if not repository.delete_job(job_id):
         raise HTTPException(status_code=404, detail="Job not found")
+
+
+@app.post("/ats/check")
+def ats_check(file: UploadFile) -> AtsResult:
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Die Datei ist größer als 10 MB.")
+    try:
+        return check_resume(data)
+    except InvalidPdfError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@app.get("/jobsearch")
+def jobsearch(
+    was: str = "", wo: str = "", umkreis: int = 25, page: int = 1
+) -> JobSearchResult:
+    try:
+        return search_jobs(was.strip(), wo.strip(), umkreis, page)
+    except JobSearchError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.get("/jobsearch/{refnr}")
+def jobsearch_details(refnr: str) -> JobOfferDetails:
+    try:
+        return job_details(refnr)
+    except JobSearchError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error

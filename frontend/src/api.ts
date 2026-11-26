@@ -1,4 +1,13 @@
-import type { AppConfig, ConfigStatus, Job, JobCreate, Status } from './types'
+import type {
+  AppConfig,
+  AtsResult,
+  ConfigStatus,
+  Job,
+  JobCreate,
+  JobOfferDetails,
+  JobSearchResult,
+  Status,
+} from './types'
 
 export const API_URL = import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''
 
@@ -66,4 +75,29 @@ export async function downloadFile(path: string, fileName: string) {
 
 export function downloadJobsExcel(): Promise<void> {
   return downloadFile('/export/jobs.xlsx', 'bewerbungen.xlsx')
+}
+
+export function checkResume(file: File): Promise<AtsResult> {
+  const body = new FormData()
+  body.append('file', file)
+  return request('/ats/check', { method: 'POST', body })
+}
+
+export function searchJobOffers(
+  what: string,
+  where: string,
+  radius: number,
+  page: number,
+): Promise<JobSearchResult> {
+  const params = new URLSearchParams({
+    was: what,
+    wo: where,
+    umkreis: String(radius),
+    page: String(page),
+  })
+  return request(`/jobsearch?${params}`)
+}
+
+export function getJobOfferDetails(refnr: string): Promise<JobOfferDetails> {
+  return request(`/jobsearch/${encodeURIComponent(refnr)}`)
 }

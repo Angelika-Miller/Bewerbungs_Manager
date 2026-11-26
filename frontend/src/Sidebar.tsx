@@ -4,6 +4,7 @@ import type { Theme } from './useTheme'
 
 const LINKS = [
   { to: '/', label: 'Bewerbungen', icon: '📋' },
+  { to: '/stellensuche', label: 'Stellensuche', icon: '🌐' },
   { to: '/statistik', label: 'Statistik', icon: '📊' },
   { to: '/ats', label: 'ATS-Prüfung', icon: '🔍' },
   { to: '/einstellungen', label: 'Einstellungen', icon: '⚙️' },

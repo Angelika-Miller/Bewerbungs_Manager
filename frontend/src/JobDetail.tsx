@@ -37,56 +37,62 @@ function JobDetail({ job, onBack, onUpdated, onDeleted }: JobDetailProps) {
     }
   }
   return (
-    <section>
-      <button type="button" onClick={onBack}>
-        Zurück zur Liste
+    <>
+      <button type="button" className="link-button back" onClick={onBack}>
+        ← Zurück zur Liste
       </button>
-      <h2>{job.company}</h2>
-      <StatusBadge status={job.status} />
+      <section className="detail">
+        <div className="detail-header">
+          <h2>{job.company}</h2>
+          <StatusBadge status={job.status} />
+        </div>
 
-      <label>
-        Status ändern
-        <select
-          value={job.status}
-          onChange={(event) => handleStatusChange(event.target.value as Status)}
-        >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
-            </option>
-          ))}
-        </select>
-      </label>
-      {error && <p>{error}</p>}
+        <label>
+          Status ändern
+          <select
+            value={job.status}
+            onChange={(event) =>
+              handleStatusChange(event.target.value as Status)
+            }
+          >
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {error && <p role="alert">{error}</p>}
 
-      <dl>
-        <dt>Ansprechpartner</dt>
-        <dd>{job.contact_person ?? EMPTY}</dd>
-        <dt>Webseite</dt>
-        <dd>
-          {job.website ? (
-            <a href={job.website} target="_blank" rel="noreferrer">
-              {job.website}
-            </a>
-          ) : (
-            EMPTY
-          )}
-        </dd>
-        <dt>Jobrichtung</dt>
-        <dd>{job.job_field ?? EMPTY}</dd>
-        <dt>Keywords</dt>
-        <dd>{job.keywords.length > 0 ? job.keywords.join(', ') : EMPTY}</dd>
-        <dt>Arbeitszeit</dt>
-        <dd>{job.working_hours ?? EMPTY}</dd>
-        <dt>Standort</dt>
-        <dd>{job.location ?? EMPTY}</dd>
-        <dt>Beschreibung</dt>
-        <dd>{job.description ?? EMPTY}</dd>
-      </dl>
-      <button type="button" onClick={handleDelete}>
-        Löschen
-      </button>
-    </section>
+        <dl>
+          <dt>Ansprechpartner</dt>
+          <dd>{job.contact_person ?? EMPTY}</dd>
+          <dt>Webseite</dt>
+          <dd>
+            {job.website ? (
+              <a href={job.website} target="_blank" rel="noreferrer">
+                {job.website}
+              </a>
+            ) : (
+              EMPTY
+            )}
+          </dd>
+          <dt>Jobrichtung</dt>
+          <dd>{job.job_field ?? EMPTY}</dd>
+          <dt>Keywords</dt>
+          <dd>{job.keywords.length > 0 ? job.keywords.join(', ') : EMPTY}</dd>
+          <dt>Arbeitszeit</dt>
+          <dd>{job.working_hours ?? EMPTY}</dd>
+          <dt>Standort</dt>
+          <dd>{job.location ?? EMPTY}</dd>
+          <dt>Beschreibung</dt>
+          <dd className="description">{job.description ?? EMPTY}</dd>
+        </dl>
+        <button type="button" className="danger" onClick={handleDelete}>
+          Löschen
+        </button>
+      </section>
+    </>
   )
 }
 
