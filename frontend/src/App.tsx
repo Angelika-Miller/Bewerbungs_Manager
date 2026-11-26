@@ -73,7 +73,7 @@ function App() {
           {visibleJobs.map((job) => (
             <tr key={job.id}>
               <td>
-                <button type="button" onClick={() => setSelectedId(job.id)}>
+                <button type="button" className="linke-button" onClick={() => setSelectedId(job.id)}>
                   {job.company}
                 </button>
               </td>

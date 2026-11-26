@@ -1,4 +1,128 @@
+:root {
+  --mint-100: #bfffed;
+  --mint-200: #98fbcb;
+  --mint-300: #7fcfa8;
+  --mint-600: #558b71;
+
+  --color-background: #f4fbf8;
+  --color-surface: #ffffff;
+  --color-text: #1b2b24;
+  --color-text-muted: #4a5e55;
+  --color-border: var(--mint-600);
+  --color-primary: var(--mint-200);
+  --color-primary-hover: var(--mint-300);
+  --color-link: #3f6f58;
+
+  --radius: 8px;
+  --space: 1rem;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(var(--space) * 2);
+}
+
+form,
+section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space);
+  margin-bottom: var(--space);
+  padding: var(--space);
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+input,
+select {
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: var(--color-primary-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mint-600);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--mint-100);
+}
+
+th {
+  background-color: var(--mint-100);
+}
+
+.link-button {
+  padding: 0;
+  font-weight: 600;
+  color: var(--color-link);
+  background: none;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  background: none;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem var(--space);
+  width: 100%;
+  margin: 0;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
 }

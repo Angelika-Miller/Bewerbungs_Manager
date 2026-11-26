@@ -55,7 +55,6 @@ function JobForm({ onCreated }: JobFormProps) {
           value={status}
           onChange={(event) => setStatus(event.target.value as Status)}
         >
-          {' '}
           {STATUSES.map((value) => (
             <option key={value} value={value}>
               {STATUS_LABELS[value]}

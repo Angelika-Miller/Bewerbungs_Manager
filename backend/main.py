@@ -45,7 +45,7 @@ def add_job(job: JobCreate) -> Job:
     return repository.add_job(job)
 
 
-@app.get("/jobs/{job_id}/status")
+@app.patch("/jobs/{job_id}/status")
 def update_status(job_id: int, update: StatusUpdate) -> Job:
     job = repository.update_status(job_id, update.status)
     if job is None:
