@@ -47,6 +47,7 @@ body {
 }
 
 main {
+  flex: 1;
   max-width: 960px;
   margin: 0 auto;
   padding: calc(var(--space) * 2);
@@ -121,12 +122,6 @@ th {
   background-color: var(--color-table-header);
 }
 
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .link-button {
   padding: 0;
   font-weight: 600;
@@ -153,4 +148,52 @@ dt {
 
 dd {
   margin: 0;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 220px;
+  padding: var(--space) 0.5rem;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-divider);
+}
+
+.sidebar.collapsed {
+  width: 56px;
+}
+
+.sidebar button,
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border-radius: var(--radius);
+}
+
+.sidebar button:hover,
+.sidebar-link:hover {
+  background-color: var(--color-table-header);
+}
+
+.sidebar-link.active {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+.sidebar-theme {
+  margin-top: auto;
 }
