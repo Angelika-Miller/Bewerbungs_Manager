@@ -4,6 +4,7 @@ import { createJob, getJobOfferDetails, searchJobOffers } from './api'
 import type { JobOffer, JobSearchResult } from './types'
 
 const PAGE_SIZE = 25
+const MAX_RESULTS = 10000
 
 function formatDate(value: string | null) {
   if (!value) {
@@ -65,7 +66,9 @@ function JobSearchPage() {
     }
   }
 
-  const lastPage = result ? Math.ceil(result.total / PAGE_SIZE) : 1
+  const lastPage = result
+    ? Math.ceil(Math.min(result.total, MAX_RESULTS) / PAGE_SIZE)
+    : 1
 
   return (
     <>

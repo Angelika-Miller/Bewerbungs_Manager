@@ -16,6 +16,21 @@ class FakeResponse:
         return self._data
 
 
+SEARCH_V6 = {
+    "maxErgebnisse": 1,
+    "ergebnisliste": [
+        {
+            "referenznummer": "10001-1004045844-S",
+            "stellenangebotsTitel": "Junior Entwickler C# (m/w/d)",
+            "hauptberuf": "Softwareentwickler/in",
+            "firma": "Muster GmbH",
+            "stellenlokationen": [{"adresse": {"plz": "71101", "ort": "Schönaich"}}],
+            "veroeffentlichungszeitraum": {"von": "2026-11-20"},
+            "externeURL": "https://muster.de/jobs/1",
+        }
+    ],
+}
+
 SEARCH = {
     "maxErgebnisse": "1",
     "stellenangebote": [
@@ -51,6 +66,38 @@ def test_search_maps_fields(
     assert offer["employer"] == "Beispiel GmbH"
     assert offer["location"] == "10115 Berlin"
     assert offer["url"].endswith("/jobdetail/10001-1002716922-S")
+
+
+def test_search_reads_v6_response(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    urls = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        urls.append(url)
+        return FakeResponse(200, SEARCH_V6)
+
+    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    offer = client.get("/jobsearch", params={"was": "Junior"}).json()["offers"][0]
+
+    assert urls[0].endswith("/pc/v6/jobs")
+    assert offer["title"] == "Junior Entwickler C# (m/w/d)"
+    assert offer["employer"] == "Muster GmbH"
+    assert offer["location"] == "71101 Schönaich"
+    assert offer["job_field"] == "Softwareentwickler/in"
+    assert offer["published"] == "2026-11-20"
+    assert offer["url"] == "https://muster.de/jobs/1"
+
+
+def test_forbidden_gives_clear_message(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        jobs_api.requests, "get", lambda *args, **kwargs: FakeResponse(403, {})
+    )
+    response = client.get("/jobsearch", params={"was": "x"})
+    assert response.status_code == 502
+    assert "abgelehnt" in response.json()["detail"]
 
 
 def test_details_fall_back_to_v3(

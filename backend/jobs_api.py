@@ -5,7 +5,11 @@ from pydantic import BaseModel
 
 BASE_URL = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
 JOB_PAGE_URL = "https://www.arbeitsagentur.de/jobsuche/jobdetail/{refnr}"
-HEADERS = {"X-API-Key": "jobboerse-jobsuche", "User-Agent": "Bewerbungs-Manager"}
+HEADERS = {
+    "X-API-Key": "jobboerse-jobsuche",
+    "Accept": "application/json",
+    "User-Agent": "Bewerbungs-Manager",
+}
 TIMEOUT_SECONDS = 15
 PAGE_SIZE = 25
 
@@ -67,20 +71,40 @@ def _location(place: dict | None) -> str | None:
     return text or place.get("region")
 
 
+def _first_address(item: dict) -> dict | None:
+    locations = item.get("stellenlokationen") or []
+    if locations and isinstance(locations[0], dict):
+        return locations[0].get("adresse")
+    return item.get("arbeitsort")
+
+
+def _published(item: dict) -> str | None:
+    period = item.get("veroeffentlichungszeitraum")
+    if isinstance(period, dict) and period.get("von"):
+        return period["von"]
+    return item.get("aktuelleVeroeffentlichungsdatum")
+
+
 def _offer(item: dict) -> JobOffer | None:
-    refnr = item.get("refnr") or item.get("referenznummer")
-    title = item.get("titel") or item.get("beruf")
+    refnr = item.get("referenznummer") or item.get("refnr")
+    job_field = item.get("hauptberuf") or item.get("beruf")
+    title = item.get("stellenangebotsTitel") or item.get("titel") or job_field
     if not refnr or not title:
         return None
+    url = item.get("externeURL") or item.get("externeUrl")
     return JobOffer(
         refnr=refnr,
         title=title,
-        employer=item.get("arbeitgeber"),
-        location=_location(item.get("arbeitsort")),
-        job_field=item.get("beruf"),
-        published=item.get("aktuelleVeroeffentlichungsdatum"),
-        url=item.get("externeUrl") or JOB_PAGE_URL.format(refnr=refnr),
+        employer=item.get("firma") or item.get("arbeitgeber"),
+        location=_location(_first_address(item)),
+        job_field=job_field,
+        published=_published(item),
+        url=url or JOB_PAGE_URL.format(refnr=refnr),
     )
+
+
+def _items(data: dict) -> list[dict]:
+    return data.get("ergebnisliste") or data.get("stellenangebote") or []
 
 
 def search_jobs(what: str, where: str, radius: int, page: int) -> JobSearchResult:
@@ -95,16 +119,20 @@ def search_jobs(what: str, where: str, radius: int, page: int) -> JobSearchResul
     if where:
         params["wo"] = where
 
-    response = _get("/pc/v4/jobs", params)
+    response = _get("/pc/v6/jobs", params)
+    if response.status_code in (401, 403):
+        raise JobSearchError(
+            "Die Jobsuche der Bundesagentur hat die Anfrage abgelehnt "
+            f"(Status {response.status_code}). Vermutlich wurde die "
+            "Schnittstelle geändert."
+        )
     if response.status_code != 200:
         raise JobSearchError(
             f"Die Jobsuche hat mit Status {response.status_code} geantwortet."
         )
     data = response.json()
     offers = [
-        offer
-        for offer in (_offer(item) for item in data.get("stellenangebote", []))
-        if offer is not None
+        offer for offer in (_offer(item) for item in _items(data)) if offer is not None
     ]
     return JobSearchResult(
         total=int(data.get("maxErgebnisse", len(offers))),

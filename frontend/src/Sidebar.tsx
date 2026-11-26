@@ -19,7 +19,8 @@ interface SidebarProps {
 
 function Sidebar({ theme, onToggleTheme }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false)
-  const themeLabel = theme === 'light' ? 'Dunkles Design' : 'Helles Design'
+  const themeLabel = theme === 'dark' ? 'Dunkles Design' : 'Helles Design'
+  const otherThemeLabel = theme === 'dark' ? 'Helles Design' : 'Dunkles Design'
 
   return (
     <nav className={collapsed ? 'sidebar collapsed' : 'sidebar'}>
@@ -50,10 +51,10 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
         type="button"
         className="sidebar-theme"
         onClick={onToggleTheme}
-        aria-label={themeLabel}
-        title={themeLabel}
+        aria-label={`${themeLabel}, wechseln zu ${otherThemeLabel}`}
+        title={`Wechseln zu ${otherThemeLabel}`}
       >
-        <Icon src={theme === 'light' ? ICONS.moon : ICONS.sun} />
+        <Icon src={theme === 'dark' ? ICONS.moon : ICONS.sun} />
         {!collapsed && <span>{themeLabel}</span>}
       </button>
     </nav>
