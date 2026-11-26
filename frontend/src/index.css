@@ -12,9 +12,31 @@
   --color-primary: var(--mint-200);
   --color-primary-hover: var(--mint-300);
   --color-link: #3f6f58;
+  --color-on-primary: #1b2b24;
+  --color-table-header: var(--mint-100);
+  --color-divider: var(--mint-100);
+  --color-focus: var(--mint-600);
+
+  color-scheme: light;
 
   --radius: 8px;
   --space: 1rem;
+}
+
+:root[data-theme='dark'] {
+  --color-background: #0f1a15;
+  --color-surface: #18261f;
+  --color-text: #e3f5ec;
+  --color-text-muted: #a9c2b6;
+  --color-border: var(--mint-300);
+  --color-primary: var(--mint-300);
+  --color-primary-hover: var(--mint-200);
+  --color-link: var(--mint-200);
+  --color-table-header: #25392f;
+  --color-divider: #25392f;
+  --color-focus: var(--mint-300);
+
+  color-scheme: dark;
 }
 
 body {
@@ -64,7 +86,7 @@ button {
   padding: 0.5rem 1rem;
   font: inherit;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-on-primary);
   background-color: var(--color-primary);
   border: none;
   border-radius: var(--radius);
@@ -76,7 +98,7 @@ button:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--mint-600);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -92,11 +114,17 @@ th,
 td {
   padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid var(--mint-100);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 th {
-  background-color: var(--mint-100);
+  background-color: var(--color-table-header);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .link-button {
