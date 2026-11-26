@@ -100,8 +100,9 @@ function SetupPage({ current, onDone }: SetupPageProps) {
               />
             </label>
             <p className="hint">
-              Die Anmeldung läuft über dein Windows-Konto. Es wird kein Passwort
-              gespeichert.
+              Die Anmeldung läuft über dein Windows-Konto, es wird kein Passwort
+              gespeichert. Fehlt die Datenbank, wird sie angelegt. Nötig sind
+              der „ODBC Driver 18 for SQL Server“ und das Paket pyodbc.
             </p>
           </fieldset>
         )}

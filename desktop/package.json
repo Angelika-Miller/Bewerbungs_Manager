@@ -1,0 +1,40 @@
+{
+  "name": "bewerbungs-manager-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop-Hülle für den Bewerbungs-Manager",
+  "author": "Angelika Miller",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "de.angelikamiller.bewerbungsmanager",
+    "productName": "Bewerbungs-Manager",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/bewerbungs-manager-backend",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

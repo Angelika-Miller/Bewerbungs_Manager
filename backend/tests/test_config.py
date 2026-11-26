@@ -41,3 +41,28 @@ def test_sqlserver_without_settings_is_rejected(client: TestClient) -> None:
     response = client.put("/config", json={"storage": "sqlserver"})
     assert response.status_code == 400
     assert client.get("/config").json()["configured"] is False
+
+
+def test_sqlserver_without_pyodbc_gives_clear_message(client: TestClient) -> None:
+    response = client.put(
+        "/config",
+        json={
+            "storage": "sqlserver",
+            "sqlserver": {"server": "localhost\\SQLEXPRESS", "database": "Bewerbungen"},
+        },
+    )
+    assert response.status_code == 400
+    detail = response.json()["detail"]
+    assert "pyodbc" in detail or "Treiber" in detail or "Verbindung" in detail
+
+
+def test_sqlserver_connection_string_rejects_injection() -> None:
+    import pytest
+
+    from repositories.sqlserver_repo import connection_string
+
+    assert "Trusted_Connection=yes" in connection_string("localhost", "Bewerbungen")
+    with pytest.raises(ValueError):
+        connection_string("localhost;UID=sa", "Bewerbungen")
+    with pytest.raises(ValueError):
+        connection_string("localhost", "x]; DROP DATABASE y")

@@ -23,7 +23,11 @@ def create_repository(config: AppConfig) -> JobRepository:
         return SqliteRepository(Path(storage_location(config)))
     if config.storage == StorageType.JSON:
         return JsonRepository(Path(storage_location(config)))
-    raise ValueError("SQL Server wird in einer späteren Phase ergänzt")
+    if config.sqlserver is None:
+        raise ValueError("SQL Server benötigt Server und Datenbank")
+    from repositories.sqlserver_repo import SqlServerRepository
+
+    return SqlServerRepository(config.sqlserver.server, config.sqlserver.database)
 
 
 class AppState:

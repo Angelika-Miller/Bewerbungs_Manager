@@ -1,3 +1,5 @@
+import os
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -5,6 +7,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app_state import get_repository, state, storage_location
 from ats_check import AtsResult, InvalidPdfError, check_resume
@@ -150,3 +153,18 @@ def jobsearch_details(refnr: str) -> JobOfferDetails:
         return job_details(refnr)
     except JobSearchError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+def frontend_dir() -> Path | None:
+    configured = os.environ.get("BM_FRONTEND_DIR")
+    if configured:
+        candidate = Path(configured)
+    else:
+        bundle = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        candidate = bundle / "frontend_dist"
+    return candidate if (candidate / "index.html").is_file() else None
+
+
+FRONTEND_DIR = frontend_dir()
+if FRONTEND_DIR is not None:
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

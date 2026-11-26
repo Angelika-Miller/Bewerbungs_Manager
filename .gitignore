@@ -1,2 +1,10 @@
 __pycache__/
 *.db
+.venv/
+node_modules/
+.pytest_cache/
+.ruff_cache/
+backend/build/
+backend/dist/
+backend/*.spec
+desktop/release/
