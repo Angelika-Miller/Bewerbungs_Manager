@@ -6,11 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from models import Job, JobCreate, StatusUpdate
 from repositories.base import JobRepository
-from repositories.sqlite_repo import SqliteRepository
+from repositories.json_repo import JsonRepository
 
 DATA_DIR = Path(os.environ.get("APPDATA", Path.home())) / "BewerbungsManager"
 
-repository: JobRepository = SqliteRepository(DATA_DIR / "jobs.db")
+repository: JobRepository = JsonRepository(DATA_DIR / "jobs.json")
 
 app = FastAPI(title="Bewerbungs-Manager")
 
