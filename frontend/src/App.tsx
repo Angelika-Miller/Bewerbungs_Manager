@@ -28,6 +28,11 @@ function App() {
     )
   }
 
+  function removeJob(id: number) {
+    setJobs((current) => current.filter((job) => job.id !== id))
+    setSelectedId(null)
+  }
+
   if (selectedJob) {
     return (
       <main>
@@ -36,6 +41,7 @@ function App() {
           job={selectedJob}
           onBack={() => setSelectedId(null)}
           onUpdated={replaceJob}
+          onDeleted={removeJob}
         />
       </main>
     )

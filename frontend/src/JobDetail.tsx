@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { updateStatus } from './api'
+import { deleteJob, updateStatus } from './api'
 import { STATUS_LABELS, STATUSES } from './status'
 import StatusBadge from './StatusBadge'
 import type { Job, Status } from './types'
@@ -10,9 +10,10 @@ interface JobDetailProps {
   job: Job
   onBack: () => void
   onUpdated: (job: Job) => void
+  onDeleted: (id: number) => void
 }
 
-function JobDetail({ job, onBack, onUpdated }: JobDetailProps) {
+function JobDetail({ job, onBack, onUpdated, onDeleted }: JobDetailProps) {
   const [error, setError] = useState<string | null>(null)
 
   async function handleStatusChange(status: Status) {
@@ -22,6 +23,17 @@ function JobDetail({ job, onBack, onUpdated }: JobDetailProps) {
       setError(null)
     } catch {
       setError('Status konnte nicht geändert werden')
+    }
+  }
+  async function handleDelete() {
+    if (!window.confirm(`${job.company} wirklich löschen?`)) {
+      return
+    }
+    try {
+      await deleteJob(job.id)
+      onDeleted(job.id)
+    } catch {
+      setError('Löschen fehlgeschlagen')
     }
   }
   return (
@@ -71,6 +83,9 @@ function JobDetail({ job, onBack, onUpdated }: JobDetailProps) {
         <dt>Beschreibung</dt>
         <dd>{job.description ?? EMPTY}</dd>
       </dl>
+      <button type="button" onClick={handleDelete}>
+        Löschen
+      </button>
     </section>
   )
 }
