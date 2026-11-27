@@ -25,11 +25,11 @@ export const CHART_THEMES: Record<Theme, ChartTheme> = {
     },
   },
   dark: {
-    surface: '#18261f',
-    text: '#e3f5ec',
-    muted: '#a9c2b6',
-    grid: '#2c4237',
-    cursor: '#22352b',
+    surface: '#262a29',
+    text: '#e8efec',
+    muted: '#a7b3ae',
+    grid: '#3a413e',
+    cursor: '#2d3b35',
     bars: {
       open: '#9ca3af',
       applied: '#4ade80',

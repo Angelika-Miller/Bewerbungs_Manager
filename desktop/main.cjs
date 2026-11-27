@@ -9,11 +9,35 @@ const STARTUP_TIMEOUT_MS = 20000
 const TITLE_BAR_HEIGHT = 40
 const TITLE_BAR_COLORS = {
   light: { color: '#e3f8ee', symbolColor: '#1b2b24' },
-  dark: { color: '#0c1611', symbolColor: '#e3f5ec' },
+  dark: { color: '#1c1f1e', symbolColor: '#e8efec' },
 }
+const WINDOW_BACKGROUND = { light: '#f4fbf8', dark: '#1c1f1e' }
 const OPENABLE_EXTENSIONS = new Set(['.pdf', '.docx', '.doc'])
 
 let backend = null
+
+function settingsPath() {
+  return path.join(app.getPath('userData'), 'settings.json')
+}
+
+function readSettings() {
+  try {
+    return JSON.parse(fs.readFileSync(settingsPath(), 'utf-8'))
+  } catch {
+    return {}
+  }
+}
+
+function writeSettings(changes) {
+  const settings = { ...readSettings(), ...changes }
+  fs.mkdirSync(path.dirname(settingsPath()), { recursive: true })
+  fs.writeFileSync(settingsPath(), JSON.stringify(settings, null, 2), 'utf-8')
+}
+
+function savedTheme() {
+  const { theme } = readSettings()
+  return theme === 'dark' || theme === 'light' ? theme : null
+}
 
 function findFreePort() {
   return new Promise((resolve, reject) => {
@@ -84,6 +108,7 @@ async function startBackend() {
 }
 
 function createWindow(url) {
+  const theme = savedTheme() ?? 'light'
   const window = new BrowserWindow({
     width: 1280,
     height: 860,
@@ -91,9 +116,9 @@ function createWindow(url) {
     minHeight: 600,
     title: 'Bewerbungs-Manager',
     icon: path.join(__dirname, 'build', 'icon.png'),
-    backgroundColor: '#f4fbf8',
+    backgroundColor: WINDOW_BACKGROUND[theme],
     titleBarStyle: 'hidden',
-    titleBarOverlay: { ...TITLE_BAR_COLORS.light, height: TITLE_BAR_HEIGHT },
+    titleBarOverlay: { ...TITLE_BAR_COLORS[theme], height: TITLE_BAR_HEIGHT },
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -136,9 +161,16 @@ function registerIpc() {
     return shell.openPath(target)
   })
 
+  ipcMain.on('get-theme', (event) => {
+    event.returnValue = savedTheme()
+  })
+
   ipcMain.on('set-theme', (event, theme) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const colors = TITLE_BAR_COLORS[theme]
+    if (colors) {
+      writeSettings({ theme })
+    }
     if (window && colors && typeof window.setTitleBarOverlay === 'function') {
       window.setTitleBarOverlay({ ...colors, height: TITLE_BAR_HEIGHT })
     }
