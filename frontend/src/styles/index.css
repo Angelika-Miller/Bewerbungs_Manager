@@ -326,6 +326,34 @@ dd {
   border-radius: 4px;
 }
 
+.code-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.code-block button {
+  align-self: flex-end;
+}
+
+.code-block pre {
+  max-height: 420px;
+  margin: 0;
+  padding: var(--space);
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background-color: var(--color-table-header);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+}
+
+.code-block pre code {
+  padding: 0;
+  background: none;
+}
+
 .handbook table {
   width: 100%;
 }

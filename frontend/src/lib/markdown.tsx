@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
+import CodeBlock from '../components/CodeBlock'
 
 export function slugify(text: string): string {
   return text
@@ -72,6 +73,11 @@ export function renderMarkdown(source: string): ReactNode[] {
 
     if (line.trim() === '') {
       index += 1
+    } else if (line.startsWith('```')) {
+      index += 1
+      const code = collect((current) => !current.startsWith('```'))
+      index += 1
+      blocks.push(<CodeBlock key={key} code={code.join('\n')} />)
     } else if (line.startsWith('# ')) {
       blocks.push(<h1 key={key}>{renderInline(line.slice(2))}</h1>)
       index += 1
@@ -138,7 +144,7 @@ export function renderMarkdown(source: string): ReactNode[] {
       )
     } else {
       const paragraph = collect(
-        (current) => current.trim() !== '' && !/^(#|>|\||- |\d+\. |---)/.test(current),
+        (current) => current.trim() !== '' && !/^(#|>|\||- |\d+\. |---|```)/.test(current),
       )
       if (paragraph.length === 0) {
         paragraph.push(line)

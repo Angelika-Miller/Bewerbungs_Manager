@@ -10,7 +10,8 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 5. [Statistik](#statistik)
 6. [ATS-Prüfung](#ats-prüfung)
 7. [Einstellungen](#einstellungen)
-8. [Wenn etwas hakt](#wenn-etwas-hakt)
+8. [Täglicher Claude-Task](#täglicher-claude-task)
+9. [Wenn etwas hakt](#wenn-etwas-hakt)
 
 ---
 
@@ -110,6 +111,81 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 **Gut zu wissen**
 - Deine Daten liegen unter `%APPDATA%\BewerbungsManager`, nur auf deinem Rechner.
 - Beim Wechsel der Speicherung werden Daten **nicht** mitgenommen. Vorher „Als Excel exportieren“, danach „Excel importieren“.
+
+---
+
+## Täglicher Claude-Task
+
+**Wofür:** Claude sucht jeden Tag passende Stellen und legt Lebenslauf und Anschreiben in deinen Ordner. Die App zeigt sie unter „Empfehlung von Claude“. Dafür brauchst du ein Claude-Abo wie Claude Pro und die Claude-Desktop-App.
+
+**So geht's**
+1. In der App unter **Einstellungen** den Ordner für Claude-Empfehlungen festlegen und den Pfad kopieren.
+2. In der Claude-Desktop-App einen **geplanten Task** anlegen, zum Beispiel täglich um 7 Uhr.
+3. Den Ordner im Task freigeben und **„Require this computer“** einschalten. Sonst erreicht Claude den Ordner nicht.
+4. Den Prompt unten kopieren, als Anweisung einfügen und alle Stellen in **[eckigen Klammern]** ausfüllen.
+
+**Gut zu wissen**
+- Optional: Lege eine Datei `Lebenslauf_Vorlage.docx` in den Ordner. Claude nutzt sie als Grundlage.
+- Claude darf nichts erfinden. Prüfe trotzdem jede Datei, bevor du sie verschickst.
+
+```
+Du bist meine Assistenz für die Jobsuche und läufst einmal täglich auf meinem Computer.
+
+## Mein Profil
+- Name: [VORNAME NACHNAME]
+- Wohnort: [ORT], Suchradius [XX] km, Anreise mit [Auto oder ÖPNV]
+- Gesuchte Stellen: [zum Beispiel Junior Softwareentwicklerin C# und .NET]
+- Arbeitszeit: [Vollzeit oder Teilzeit, vor Ort, hybrid oder remote]
+- Kenntnisse: [Technologien, Werkzeuge, Sprachen]
+- Berufserfahrung: [Firma, Rolle, Zeitraum, wichtigste Aufgaben]
+- Ausbildung: [Abschluss, Schule oder Betrieb, Zeitraum]
+- Projekte: [kurz, mit Technologien]
+- Nicht gewünscht: [zum Beispiel Zeitarbeit, Schichtdienst]
+
+## Suche
+Suche neue Stellen, die zu meinem Profil passen: Jobbörse der Bundesagentur für Arbeit, StepStone, Indeed, XING und Karriereseiten von Firmen in meiner Region. Nur Anzeigen, die noch online sind. Höchstens 5 Empfehlungen pro Tag, lieber weniger und dafür passend.
+
+## Ordner
+ORDNER ist [PFAD AUS DEN EINSTELLUNGEN DER APP]. Lege alle Ergebnisse dort ab. Erreichst du den Ordner nicht, versuche keinen anderen Weg und schreib mir das in der Zusammenfassung.
+
+## Vor der Suche
+1. Lies ORDNER\claude-empfehlungen.json, falls vorhanden. Schlage keine Stelle vor, deren id oder url dort schon steht.
+2. Lies ORDNER\claude-empfehlungen-status.json, falls vorhanden. Dort steht pro Stelle accepted oder dismissed. Verworfene Stellen nie erneut vorschlagen. Häufen sich verworfene Stellen einer Art, schlage weniger davon vor.
+3. Liegt ORDNER\Lebenslauf_Vorlage.docx oder ORDNER\Lebenslauf_Vorlage.pdf vor, nutze sie als Grundlage für den Lebenslauf. Sonst nimm mein Profil.
+
+## Pro Stelle
+a) Unterordner ORDNER\<FIRMA>_<STELLENTITEL> anlegen. Die Zeichen < > : " / \ | ? * entfernen, Leerzeichen durch _ ersetzen, höchstens 80 Zeichen.
+b) Keywords: 5 bis 10 Begriffe aus der Anzeige, die ich laut Profil wirklich erfülle.
+c) Lebenslauf: einspaltig und ATS-freundlich bei großen Firmen, Konzernen, öffentlichem Dienst oder Bewerberportalen. Zweispaltig bei kleinen Firmen. Profil passend zur Stelle, passende Erfahrung nach oben, Keywords einbauen, wo sie zutreffen. Nichts erfinden: keine Kenntnisse, Zeiträume, Abschlüsse oder Projekte, die nicht im Profil stehen. Höchstens 2 Seiten. Dateien: Lebenslauf_[VORNAME]_[NACHNAME].docx und .pdf
+d) Anschreiben: persönlich, ohne Floskeln, Bezug auf die Firma und die Anzeige, Keywords natürlich einbauen, höchstens 1 Seite. Dateien: Anschreiben_[VORNAME]_[NACHNAME].docx und .pdf
+e) Jedes PDF prüfen: Text auswählbar, Umlaute korrekt, Seitenzahl passt. Erst dann alle Dateien in den Unterordner legen.
+
+## claude-empfehlungen.json
+Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpunkt setzen. Gültiges UTF-8-JSON ohne Kommentare:
+{
+  "updated": "2026-12-01T07:00:00+01:00",
+  "recommendations": [
+    {
+      "id": "Referenznummer der Anzeige, sonst der Link",
+      "company": "Firma",
+      "title": "exakter Stellentitel",
+      "location": "Ort",
+      "url": "Link zur Anzeige",
+      "working_hours": "Vollzeit, hybrid",
+      "salary": "Gehalt, falls angegeben",
+      "reason": "Ein Satz, warum die Stelle passt",
+      "keywords": ["C#", ".NET", "SQL"],
+      "cv_layout": "einspaltig oder zweispaltig",
+      "folder": "Name des Unterordners",
+      "source": "StepStone",
+      "found_at": "2026-12-01"
+    }
+  ]
+}
+
+## Zusammenfassung
+Schick mir am Ende eine kurze Nachricht: Anzahl neuer Empfehlungen mit Firma und Stelle, den Hinweis „Zu finden in der App unter Empfehlung von Claude“ und höchstens 5 geprüfte, aber aussortierte Stellen mit Grund.
+```
 
 ---
 
