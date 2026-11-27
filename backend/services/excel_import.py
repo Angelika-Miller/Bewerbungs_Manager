@@ -5,9 +5,8 @@ from zipfile import BadZipFile
 from openpyxl import load_workbook
 from pydantic import BaseModel
 
-from core.models import JobCreate, Status
+from core.models import STATUS_LABELS, JobCreate, Status
 from repositories.base import JobRepository
-from services.excel_export import STATUS_LABELS
 
 HEADER_ALIASES = {
     "company": {"firma", "unternehmen", "arbeitgeber"},
@@ -69,8 +68,35 @@ def _status(value: str | None, default: Status) -> Status:
         return default
 
 
-def _key(company: str, job_field: str | None) -> tuple[str, str]:
-    return company.lower(), (job_field or "").lower()
+def _duplicate_key(job: JobCreate) -> tuple[str, str]:
+    return job.company.lower(), (job.job_field or "").lower()
+
+
+def _split_keywords(value: str | None) -> list[str]:
+    if not value:
+        return []
+    return [keyword.strip() for keyword in value.split(",") if keyword.strip()]
+
+
+def _row_values(row: tuple, columns: dict[str, int]) -> dict[str, str | None]:
+    return {
+        field: _clean(row[index]) if index < len(row) else None
+        for field, index in columns.items()
+    }
+
+
+def _to_job(values: dict[str, str | None], default_status: Status) -> JobCreate:
+    return JobCreate(
+        company=values["company"],
+        contact_person=values.get("contact_person"),
+        job_field=values.get("job_field"),
+        status=_status(values.get("status"), default_status),
+        location=values.get("location"),
+        website=values.get("website"),
+        keywords=_split_keywords(values.get("keywords")),
+        working_hours=values.get("working_hours"),
+        description=values.get("description"),
+    )
 
 
 def read_jobs(data: bytes, default_status: Status) -> tuple[list[JobCreate], int]:
@@ -89,29 +115,11 @@ def read_jobs(data: bytes, default_status: Status) -> tuple[list[JobCreate], int
     jobs: list[JobCreate] = []
     empty_rows = 0
     for row in rows[1:]:
-        values = {
-            field: _clean(row[index]) if index < len(row) else None
-            for field, index in columns.items()
-        }
+        values = _row_values(row, columns)
         if values["company"] is None:
             empty_rows += 1
             continue
-        keywords = values.get("keywords")
-        jobs.append(
-            JobCreate(
-                company=values["company"],
-                contact_person=values.get("contact_person"),
-                job_field=values.get("job_field"),
-                status=_status(values.get("status"), default_status),
-                location=values.get("location"),
-                website=values.get("website"),
-                keywords=[k.strip() for k in keywords.split(",") if k.strip()]
-                if keywords
-                else [],
-                working_hours=values.get("working_hours"),
-                description=values.get("description"),
-            )
-        )
+        jobs.append(_to_job(values, default_status))
     return jobs, empty_rows
 
 
@@ -119,11 +127,11 @@ def import_jobs(
     data: bytes, repository: JobRepository, default_status: Status
 ) -> ImportResult:
     jobs, empty_rows = read_jobs(data, default_status)
-    existing = {_key(job.company, job.job_field) for job in repository.get_jobs()}
+    existing = {_duplicate_key(job) for job in repository.get_jobs()}
     imported = 0
     duplicates = 0
     for job in jobs:
-        key = _key(job.company, job.job_field)
+        key = _duplicate_key(job)
         if key in existing:
             duplicates += 1
             continue

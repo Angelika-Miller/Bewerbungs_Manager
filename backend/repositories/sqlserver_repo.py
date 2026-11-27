@@ -1,28 +1,15 @@
-import json
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
 from core.models import Job, JobCreate, Status
-from repositories.base import JobRepository
+from repositories.base import JOB_COLUMNS, JobRepository, job_to_row, row_to_job
 
 DRIVER = "ODBC Driver 18 for SQL Server"
 CONNECT_TIMEOUT_SECONDS = 5
 SAFE_NAME = re.compile(r"^[\w\\.\-, ]+$")
 SAFE_DATABASE = re.compile(r"^\w+$")
-
-COLUMNS = (
-    "company",
-    "contact_person",
-    "website",
-    "status",
-    "job_field",
-    "keywords",
-    "working_hours",
-    "location",
-    "description",
-)
 
 CREATE_TABLE = """
 IF OBJECT_ID(N'dbo.jobs', N'U') IS NULL
@@ -104,19 +91,16 @@ class SqlServerRepository(JobRepository):
     @staticmethod
     def _to_job(cursor: Any, row: Any) -> Job:
         names = [column[0] for column in cursor.description]
-        data = dict(zip(names, row, strict=True))
-        data["keywords"] = json.loads(data["keywords"])
-        return Job(**data)
+        return row_to_job(dict(zip(names, row, strict=True)))
 
     def add_job(self, job: JobCreate) -> Job:
-        data = job.model_dump()
-        data["keywords"] = json.dumps(job.keywords, ensure_ascii=False)
-        placeholders = ", ".join("?" for _ in COLUMNS)
+        row = job_to_row(job)
+        placeholders = ", ".join("?" for _ in JOB_COLUMNS)
         with self._connect() as conn:
             cursor = conn.execute(
-                f"INSERT INTO dbo.jobs ({', '.join(COLUMNS)}) "
+                f"INSERT INTO dbo.jobs ({', '.join(JOB_COLUMNS)}) "
                 f"OUTPUT INSERTED.id VALUES ({placeholders})",
-                [data[column] for column in COLUMNS],
+                [row[column] for column in JOB_COLUMNS],
             )
             new_id = int(cursor.fetchone()[0])
         return Job(id=new_id, **job.model_dump())
@@ -133,13 +117,12 @@ class SqlServerRepository(JobRepository):
             return None if row is None else self._to_job(cursor, row)
 
     def update_job(self, job_id: int, job: JobCreate) -> Job | None:
-        data = job.model_dump()
-        data["keywords"] = json.dumps(job.keywords, ensure_ascii=False)
-        assignments = ", ".join(f"{column} = ?" for column in COLUMNS)
+        row = job_to_row(job)
+        assignments = ", ".join(f"{column} = ?" for column in JOB_COLUMNS)
         with self._connect() as conn:
             cursor = conn.execute(
                 f"UPDATE dbo.jobs SET {assignments} WHERE id = ?",
-                [data[column] for column in COLUMNS] + [job_id],
+                [row[column] for column in JOB_COLUMNS] + [job_id],
             )
             updated = cursor.rowcount > 0
         return Job(id=job_id, **job.model_dump()) if updated else None

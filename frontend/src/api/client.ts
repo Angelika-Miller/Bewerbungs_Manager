@@ -11,7 +11,7 @@ import type {
   Status,
 } from './types'
 
-export const API_URL = import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''
+const API_URL = import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, init)
@@ -63,7 +63,7 @@ export function deleteJob(id: number): Promise<void> {
   return request(`/jobs/${id}`, { method: 'DELETE' })
 }
 
-export async function downloadFile(path: string, fileName: string) {
+async function downloadFile(path: string, fileName: string): Promise<void> {
   const response = await fetch(`${API_URL}${path}`)
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`)
@@ -83,22 +83,30 @@ export function downloadJobsExcel(): Promise<void> {
   return downloadFile('/export/jobs.xlsx', 'bewerbungen.xlsx')
 }
 
-export function checkResume(file: File): Promise<AtsResult> {
+function fileUpload(file: File): RequestInit {
   const body = new FormData()
   body.append('file', file)
-  return request('/ats/check', { method: 'POST', body })
+  return { method: 'POST', body }
+}
+
+export function checkResume(file: File): Promise<AtsResult> {
+  return request('/ats/check', fileUpload(file))
+}
+
+export interface JobSearchQuery {
+  query: string
+  location: string
+  radius: number
 }
 
 export function searchJobOffers(
-  what: string,
-  where: string,
-  radius: number,
+  search: JobSearchQuery,
   page: number,
 ): Promise<JobSearchResult> {
   const params = new URLSearchParams({
-    was: what,
-    wo: where,
-    umkreis: String(radius),
+    query: search.query,
+    location: search.location,
+    radius: String(search.radius),
     page: String(page),
   })
   return request(`/jobsearch?${params}`)
@@ -109,9 +117,7 @@ export function getJobOfferDetails(refnr: string): Promise<JobOfferDetails> {
 }
 
 export function importJobsExcel(file: File): Promise<ImportResult> {
-  const body = new FormData()
-  body.append('file', file)
-  return request('/import/jobs.xlsx', { method: 'POST', body })
+  return request('/import/jobs.xlsx', fileUpload(file))
 }
 
 export function getRecommendations(): Promise<RecommendationList> {

@@ -30,7 +30,7 @@ Invoke-Step "Backend als exe bauen" "backend" {
 }
 
 Invoke-Step "Desktop-Installer bauen" "desktop" {
-    npm install
+    npm ci
     if ($LASTEXITCODE -eq 0) { npm run dist }
 }
 

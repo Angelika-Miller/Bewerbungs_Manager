@@ -1,22 +1,47 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { createJob, getJobOfferDetails, searchJobOffers } from '../api/client'
-import type { JobOffer, JobSearchResult } from '../api/types'
+import type { JobSearchQuery } from '../api/client'
+import { errorMessage } from '../lib/errors'
+import { formatDate } from '../lib/format'
+import type {
+  JobCreate,
+  JobOffer,
+  JobOfferDetails,
+  JobSearchResult,
+} from '../api/types'
 
 const PAGE_SIZE = 25
 const MAX_RESULTS = 10000
+const RADIUS_OPTIONS = [0, 10, 25, 50, 100]
 
-function formatDate(value: string | null) {
-  if (!value) {
-    return null
+function offerToJob(
+  offer: JobOffer,
+  details: JobOfferDetails | null,
+): JobCreate {
+  return {
+    company: offer.employer ?? offer.title,
+    location: offer.location,
+    status: 'open',
+    website: offer.url,
+    job_field: offer.job_field,
+    working_hours: details?.working_hours ?? null,
+    description: details?.description
+      ? `${offer.title}\n\n${details.description}`
+      : offer.title,
   }
-  return new Date(value).toLocaleDateString('de-DE')
+}
+
+function lastPage(result: JobSearchResult): number {
+  return Math.max(Math.ceil(Math.min(result.total, MAX_RESULTS) / PAGE_SIZE), 1)
 }
 
 function JobSearchPage() {
-  const [what, setWhat] = useState('')
-  const [where, setWhere] = useState('')
-  const [radius, setRadius] = useState(25)
+  const [query, setQuery] = useState<JobSearchQuery>({
+    query: '',
+    location: '',
+    radius: 25,
+  })
   const [result, setResult] = useState<JobSearchResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,11 +52,9 @@ function JobSearchPage() {
     setLoading(true)
     setError(null)
     try {
-      setResult(await searchJobOffers(what, where, radius, page))
+      setResult(await searchJobOffers(query, page))
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Suche fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'Suche fehlgeschlagen'))
     } finally {
       setLoading(false)
     }
@@ -47,17 +70,7 @@ function JobSearchPage() {
     setError(null)
     try {
       const details = await getJobOfferDetails(offer.refnr).catch(() => null)
-      await createJob({
-        company: offer.employer ?? offer.title,
-        location: offer.location,
-        status: 'open',
-        website: offer.url,
-        job_field: offer.job_field,
-        working_hours: details?.working_hours ?? null,
-        description: details?.description
-          ? `${offer.title}\n\n${details.description}`
-          : offer.title,
-      })
+      await createJob(offerToJob(offer, details))
       setSaved((current) => new Set(current).add(offer.refnr))
     } catch {
       setError('Die Stelle konnte nicht übernommen werden')
@@ -66,9 +79,16 @@ function JobSearchPage() {
     }
   }
 
-  const lastPage = result
-    ? Math.ceil(Math.min(result.total, MAX_RESULTS) / PAGE_SIZE)
-    : 1
+  function saveLabel(offer: JobOffer): string {
+    if (saved.has(offer.refnr)) {
+      return 'Übernommen'
+    }
+    return saving === offer.refnr ? 'Wird übernommen' : 'In Liste übernehmen'
+  }
+
+  function updateQuery(changes: Partial<JobSearchQuery>) {
+    setQuery((current) => ({ ...current, ...changes }))
+  }
 
   return (
     <>
@@ -82,26 +102,28 @@ function JobSearchPage() {
         <label>
           Was
           <input
-            value={what}
-            onChange={(event) => setWhat(event.target.value)}
+            value={query.query}
+            onChange={(event) => updateQuery({ query: event.target.value })}
             placeholder="zum Beispiel Softwareentwickler"
           />
         </label>
         <label>
           Wo
           <input
-            value={where}
-            onChange={(event) => setWhere(event.target.value)}
+            value={query.location}
+            onChange={(event) => updateQuery({ location: event.target.value })}
             placeholder="Ort oder PLZ"
           />
         </label>
         <label>
           Umkreis
           <select
-            value={radius}
-            onChange={(event) => setRadius(Number(event.target.value))}
+            value={query.radius}
+            onChange={(event) =>
+              updateQuery({ radius: Number(event.target.value) })
+            }
           >
-            {[0, 10, 25, 50, 100].map((value) => (
+            {RADIUS_OPTIONS.map((value) => (
               <option key={value} value={value}>
                 {value === 0 ? 'nur dieser Ort' : `${value} km`}
               </option>
@@ -119,7 +141,7 @@ function JobSearchPage() {
         <>
           <p role="status">
             {result.total.toLocaleString('de-DE')} Stellen gefunden, Seite{' '}
-            {result.page} von {Math.max(lastPage, 1)}
+            {result.page} von {lastPage(result)}
           </p>
 
           <ul className="offer-list">
@@ -146,11 +168,7 @@ function JobSearchPage() {
                   onClick={() => handleSave(offer)}
                   disabled={saved.has(offer.refnr) || saving === offer.refnr}
                 >
-                  {saved.has(offer.refnr)
-                    ? 'Übernommen'
-                    : saving === offer.refnr
-                      ? 'Wird übernommen'
-                      : 'In Liste übernehmen'}
+                  {saveLabel(offer)}
                 </button>
               </li>
             ))}
@@ -167,7 +185,7 @@ function JobSearchPage() {
             <button
               type="button"
               onClick={() => search(result.page + 1)}
-              disabled={loading || result.page >= lastPage}
+              disabled={loading || result.page >= lastPage(result)}
             >
               Nächste Seite
             </button>

@@ -4,6 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
+from core.files import write_text_atomic
+
 
 class StorageType(StrEnum):
     SQLITE = "sqlite"
@@ -49,8 +51,4 @@ def load_config() -> AppConfig | None:
 
 
 def save_config(config: AppConfig) -> None:
-    path = config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(".tmp")
-    temp_path.write_text(config.model_dump_json(indent=2), encoding="utf-8")
-    os.replace(temp_path, path)
+    write_text_atomic(config_path(), config.model_dump_json(indent=2))

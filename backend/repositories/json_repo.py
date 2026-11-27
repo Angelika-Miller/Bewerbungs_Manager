@@ -1,8 +1,8 @@
 import json
-import os
 import threading
 from pathlib import Path
 
+from core.files import write_text_atomic
 from core.models import Job, JobCreate, Status
 from repositories.base import JobRepository
 
@@ -10,7 +10,6 @@ from repositories.base import JobRepository
 class JsonRepository(JobRepository):
     def __init__(self, file_path: Path) -> None:
         self.file_path = file_path
-        self.file_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         if not self.file_path.exists():
             self._write({"next_id": 1, "jobs": []})
@@ -20,10 +19,9 @@ class JsonRepository(JobRepository):
             return json.load(file)
 
     def _write(self, data: dict) -> None:
-        temp_path = self.file_path.with_suffix(".tmp")
-        with temp_path.open("w", encoding="utf-8") as file:
-            json.dump(data, file, ensure_ascii=False, indent=2)
-        os.replace(temp_path, self.file_path)
+        write_text_atomic(
+            self.file_path, json.dumps(data, ensure_ascii=False, indent=2)
+        )
 
     def add_job(self, job: JobCreate) -> Job:
         with self._lock:
@@ -40,10 +38,7 @@ class JsonRepository(JobRepository):
         return [Job(**item) for item in data["jobs"]]
 
     def get_job(self, job_id: int) -> Job | None:
-        for job in self.get_jobs():
-            if job.id == job_id:
-                return job
-        return None
+        return next((job for job in self.get_jobs() if job.id == job_id), None)
 
     def update_job(self, job_id: int, job: JobCreate) -> Job | None:
         updated = Job(id=job_id, **job.model_dump())

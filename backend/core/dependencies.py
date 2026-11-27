@@ -2,12 +2,21 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, UploadFile
 
-from core.app_state import get_repository
+from core.app_state import state
 from repositories.base import JobRepository
 
-Repository = Annotated[JobRepository, Depends(get_repository)]
-
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+def get_repository() -> JobRepository:
+    if state.repository is None:
+        raise HTTPException(
+            status_code=503, detail="Speicherung ist nicht eingerichtet"
+        )
+    return state.repository
+
+
+Repository = Annotated[JobRepository, Depends(get_repository)]
 
 
 def read_upload(file: UploadFile) -> bytes:

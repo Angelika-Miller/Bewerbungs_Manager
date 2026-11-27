@@ -1,29 +1,28 @@
 import { useEffect, useState } from 'react'
 import { desktop } from '../lib/desktop'
-
-export type Theme = 'light' | 'dark'
+import { isTheme } from '../lib/theme'
+import type { Theme } from '../lib/theme'
 
 const STORAGE_KEY = 'theme'
 
 function readSavedTheme(): Theme | null {
   const fromDesktop = desktop?.getTheme()
-  if (fromDesktop === 'light' || fromDesktop === 'dark') {
+  if (isTheme(fromDesktop)) {
     return fromDesktop
   }
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    return saved === 'light' || saved === 'dark' ? saved : null
+    return isTheme(saved) ? saved : null
   } catch {
     return null
   }
 }
 
-function storeTheme(theme: Theme): boolean {
+function storeTheme(theme: Theme) {
   try {
     localStorage.setItem(STORAGE_KEY, theme)
-    return true
   } catch {
-    return false
+    return
   }
 }
 

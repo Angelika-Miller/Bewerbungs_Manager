@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import threading
 from enum import StrEnum
@@ -8,6 +7,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from core.config import AppConfig
+from core.files import write_text_atomic
 from core.models import JobCreate, Status
 
 FOLDER_NAME = "Claude_Empfehlungen"
@@ -63,13 +63,13 @@ class RecommendationItem(BaseModel):
 
 
 class RecommendationList(BaseModel):
-    configured: bool
-    folder: str | None
-    file: str | None
-    file_exists: bool
-    updated: str | None
-    invalid_entries: int
-    items: list[RecommendationItem]
+    configured: bool = False
+    folder: str | None = None
+    file: str | None = None
+    file_exists: bool = False
+    updated: str | None = None
+    invalid_entries: int = 0
+    items: list[RecommendationItem] = []
 
 
 class RecommendationFileError(ValueError):
@@ -118,13 +118,9 @@ def _read_decisions(root: Path) -> dict[str, str]:
 
 
 def _write_decisions(root: Path, decisions: dict[str, str]) -> None:
-    path = _decisions_path(root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(".tmp")
-    temp_path.write_text(
-        json.dumps(decisions, ensure_ascii=False, indent=2), encoding="utf-8"
+    write_text_atomic(
+        _decisions_path(root), json.dumps(decisions, ensure_ascii=False, indent=2)
     )
-    os.replace(temp_path, path)
 
 
 def _inside(root: Path, candidate: Path) -> bool:
@@ -135,69 +131,60 @@ def _inside(root: Path, candidate: Path) -> bool:
     return True
 
 
-def _documents(root: Path, recommendation: Recommendation) -> tuple[Path | None, list]:
+def _document(file: Path) -> Document | None:
+    extension = file.suffix.lower()
+    if not file.is_file() or extension not in DOCUMENT_EXTENSIONS:
+        return None
+    lowered = file.name.lower()
+    for kind, prefix in DOCUMENT_PREFIXES.items():
+        if lowered.startswith(prefix):
+            return Document(
+                kind=kind,
+                name=file.name,
+                path=str(file.resolve()),
+                extension=extension.lstrip("."),
+            )
+    return None
+
+
+def _application_folder(root: Path, recommendation: Recommendation) -> Path | None:
     name = recommendation.folder or folder_name(
         recommendation.company, recommendation.title
     )
     folder = root / name
     if not _inside(root, folder) or not folder.is_dir():
-        return None, []
-    documents = []
-    for file in sorted(folder.iterdir()):
-        extension = file.suffix.lower()
-        if not file.is_file() or extension not in DOCUMENT_EXTENSIONS:
-            continue
-        lowered = file.name.lower()
-        for kind, prefix in DOCUMENT_PREFIXES.items():
-            if lowered.startswith(prefix):
-                documents.append(
-                    Document(
-                        kind=kind,
-                        name=file.name,
-                        path=str(file.resolve()),
-                        extension=extension.lstrip("."),
-                    )
-                )
-    return folder.resolve(), documents
+        return None
+    return folder.resolve()
 
 
-def load_recommendations(config: AppConfig | None) -> RecommendationList:
-    root = _root(config)
-    if root is None:
-        return RecommendationList(
-            configured=False,
-            folder=None,
-            file=None,
-            file_exists=False,
-            updated=None,
-            invalid_entries=0,
-            items=[],
-        )
-    path = root / RECOMMENDATIONS_FILE
-    if not path.exists():
-        return RecommendationList(
-            configured=True,
-            folder=str(root),
-            file=str(path),
-            file_exists=False,
-            updated=None,
-            invalid_entries=0,
-            items=[],
-        )
+def _documents(folder: Path | None) -> list[Document]:
+    if folder is None:
+        return []
+    found = (_document(file) for file in sorted(folder.iterdir()))
+    return [document for document in found if document is not None]
+
+
+def _read_file(path: Path) -> tuple[list, str | None]:
     try:
         data = _read_json(path)
     except (OSError, json.JSONDecodeError) as error:
         raise RecommendationFileError(
             f"Die Datei {path.name} ist kein gültiges JSON."
         ) from error
+    if isinstance(data, list):
+        return data, None
+    if not isinstance(data, dict):
+        return [], None
+    entries = data.get("recommendations", [])
+    updated = data.get("updated")
+    return (
+        entries if isinstance(entries, list) else [],
+        str(updated) if updated else None,
+    )
 
-    entries = data.get("recommendations", []) if isinstance(data, dict) else data
-    if not isinstance(entries, list):
-        entries = []
-    updated = data.get("updated") if isinstance(data, dict) else None
 
-    decisions = _read_decisions(root)
-    items: list[RecommendationItem] = []
+def _parse_entries(entries: list) -> tuple[list[Recommendation], int]:
+    recommendations: list[Recommendation] = []
     seen: set[str] = set()
     invalid = 0
     for entry in entries:
@@ -206,37 +193,52 @@ def load_recommendations(config: AppConfig | None) -> RecommendationList:
         except ValidationError:
             invalid += 1
             continue
-        key = recommendation.key()
-        if key in seen:
-            continue
-        seen.add(key)
-        decision = decisions.get(key)
-        folder, documents = _documents(root, recommendation)
-        items.append(
-            RecommendationItem(
-                key=key,
-                decision=Decision(decision) if decision in Decision else None,
-                folder_path=str(folder) if folder else None,
-                documents=documents,
-                recommendation=recommendation,
-            )
-        )
+        if recommendation.key() not in seen:
+            seen.add(recommendation.key())
+            recommendations.append(recommendation)
+    return recommendations, invalid
+
+
+def _item(
+    root: Path, recommendation: Recommendation, decisions: dict[str, str]
+) -> RecommendationItem:
+    key = recommendation.key()
+    decision = decisions.get(key)
+    folder = _application_folder(root, recommendation)
+    return RecommendationItem(
+        key=key,
+        decision=Decision(decision) if decision in Decision else None,
+        folder_path=str(folder) if folder else None,
+        documents=_documents(folder),
+        recommendation=recommendation,
+    )
+
+
+def load_recommendations(config: AppConfig | None) -> RecommendationList:
+    root = _root(config)
+    if root is None:
+        return RecommendationList()
+    path = root / RECOMMENDATIONS_FILE
+    if not path.exists():
+        return RecommendationList(configured=True, folder=str(root), file=str(path))
+
+    entries, updated = _read_file(path)
+    recommendations, invalid = _parse_entries(entries)
+    decisions = _read_decisions(root)
     return RecommendationList(
         configured=True,
         folder=str(root),
         file=str(path),
         file_exists=True,
-        updated=str(updated) if updated else None,
+        updated=updated,
         invalid_entries=invalid,
-        items=items,
+        items=[_item(root, rec, decisions) for rec in recommendations],
     )
 
 
 def find_item(config: AppConfig | None, key: str) -> RecommendationItem | None:
-    for item in load_recommendations(config).items:
-        if item.key == key:
-            return item
-    return None
+    items = load_recommendations(config).items
+    return next((item for item in items if item.key == key), None)
 
 
 def set_decision(config: AppConfig | None, key: str, decision: Decision | None) -> None:

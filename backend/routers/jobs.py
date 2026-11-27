@@ -8,6 +8,13 @@ from services.excel_import import ImportResult, InvalidExcelError, import_jobs
 router = APIRouter(tags=["Bewerbungen"])
 
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+JOB_NOT_FOUND = "Bewerbung nicht gefunden"
+
+
+def _found(job: Job | None) -> Job:
+    if job is None:
+        raise HTTPException(status_code=404, detail=JOB_NOT_FOUND)
+    return job
 
 
 @router.get("/jobs")
@@ -17,10 +24,7 @@ def get_jobs(repository: Repository) -> list[Job]:
 
 @router.get("/jobs/{job_id}")
 def get_job(job_id: int, repository: Repository) -> Job:
-    job = repository.get_job(job_id)
-    if job is None:
-        raise HTTPException(status_code=404, detail="Job not found")
-    return job
+    return _found(repository.get_job(job_id))
 
 
 @router.post("/jobs", status_code=201)
@@ -30,24 +34,18 @@ def add_job(job: JobCreate, repository: Repository) -> Job:
 
 @router.put("/jobs/{job_id}")
 def update_job(job_id: int, job: JobCreate, repository: Repository) -> Job:
-    updated = repository.update_job(job_id, job)
-    if updated is None:
-        raise HTTPException(status_code=404, detail="Job not found")
-    return updated
+    return _found(repository.update_job(job_id, job))
 
 
 @router.patch("/jobs/{job_id}/status")
 def update_status(job_id: int, update: StatusUpdate, repository: Repository) -> Job:
-    job = repository.update_status(job_id, update.status)
-    if job is None:
-        raise HTTPException(status_code=404, detail="Job not found")
-    return job
+    return _found(repository.update_status(job_id, update.status))
 
 
 @router.delete("/jobs/{job_id}", status_code=204)
 def delete_job(job_id: int, repository: Repository) -> None:
     if not repository.delete_job(job_id):
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=404, detail=JOB_NOT_FOUND)
 
 
 @router.get("/export/jobs.xlsx")

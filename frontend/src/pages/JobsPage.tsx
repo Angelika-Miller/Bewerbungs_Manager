@@ -1,13 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { downloadJobsExcel, getJobs, importJobsExcel } from '../api/client'
+import { errorMessage } from '../lib/errors'
 import { EMPTY_FILTER, matchesFilter } from '../lib/filter'
 import type { JobFilterValues } from '../lib/filter'
 import JobDetail from '../components/JobDetail'
 import JobFilter from '../components/JobFilter'
 import JobFormDialog from '../components/JobFormDialog'
-import StatusBadge from '../components/StatusBadge'
-import type { Job } from '../api/types'
+import JobTable from '../components/JobTable'
+import type { ImportResult, Job } from '../api/types'
+
+function upsert(jobs: Job[], saved: Job): Job[] {
+  return jobs.some((job) => job.id === saved.id)
+    ? jobs.map((job) => (job.id === saved.id ? saved : job))
+    : [...jobs, saved]
+}
+
+function importNotice(result: ImportResult): string {
+  const parts = [`${result.imported} Bewerbungen importiert`]
+  if (result.duplicates > 0) {
+    parts.push(`${result.duplicates} schon vorhanden und übersprungen`)
+  }
+  return `${parts.join(', ')}.`
+}
+
+function uniqueJobFields(jobs: Job[]): string[] {
+  const fields = jobs
+    .map((job) => job.job_field)
+    .filter((field): field is string => Boolean(field))
+  return [...new Set(fields)]
+}
 
 function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([])
@@ -28,18 +50,12 @@ function JobsPage() {
   const visibleJobs = jobs.filter((job) => matchesFilter(job, filter))
   const selectedJob = jobs.find((job) => job.id === selectedId)
 
-  function replaceJob(updated: Job) {
-    setJobs((current) =>
-      current.map((job) => (job.id === updated.id ? updated : job)),
-    )
+  function storeJob(saved: Job) {
+    setJobs((current) => upsert(current, saved))
   }
 
   function handleSaved(saved: Job) {
-    setJobs((current) =>
-      current.some((job) => job.id === saved.id)
-        ? current.map((job) => (job.id === saved.id ? saved : job))
-        : [...current, saved],
-    )
+    storeJob(saved)
     setEditing(null)
   }
 
@@ -55,29 +71,13 @@ function JobsPage() {
     try {
       const result = await importJobsExcel(file)
       setJobs(await getJobs())
-      const parts = [`${result.imported} Bewerbungen importiert`]
-      if (result.duplicates > 0) {
-        parts.push(`${result.duplicates} schon vorhanden und übersprungen`)
-      }
-      setNotice(`${parts.join(', ')}.`)
+      setNotice(importNotice(result))
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : 'Excel-Import fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'Excel-Import fehlgeschlagen'))
     } finally {
       setImporting(false)
     }
   }
-
-  const knownJobFields = [
-    ...new Set(
-      jobs
-        .map((job) => job.job_field)
-        .filter((field): field is string => Boolean(field)),
-    ),
-  ]
 
   function removeJob(id: number) {
     setJobs((current) => current.filter((job) => job.id !== id))
@@ -106,7 +106,7 @@ function JobsPage() {
         <JobDetail
           job={selectedJob}
           onBack={() => setSelectedId(null)}
-          onUpdated={replaceJob}
+          onUpdated={storeJob}
           onDeleted={removeJob}
           onEdit={() => setEditing(selectedJob)}
         />
@@ -158,38 +158,7 @@ function JobsPage() {
               </p>
             </section>
           ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Firma</th>
-                    <th>Jobrichtung</th>
-                    <th className="optional-column">Standort</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleJobs.map((job) => (
-                    <tr key={job.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className="link-button"
-                          onClick={() => setSelectedId(job.id)}
-                        >
-                          {job.company}
-                        </button>
-                      </td>
-                      <td>{job.job_field}</td>
-                      <td className="optional-column">{job.location}</td>
-                      <td>
-                        <StatusBadge status={job.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <JobTable jobs={visibleJobs} onSelect={setSelectedId} />
           )}
         </>
       )}
@@ -197,7 +166,7 @@ function JobsPage() {
       {editing !== null && (
         <JobFormDialog
           job={editing === 'new' ? null : editing}
-          knownJobFields={knownJobFields}
+          knownJobFields={uniqueJobFields(jobs)}
           onClose={() => setEditing(null)}
           onSaved={handleSaved}
         />

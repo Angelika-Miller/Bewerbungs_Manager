@@ -17,7 +17,9 @@ def test_job_lifecycle(configured_client: TestClient) -> None:
     assert (
         client.patch(f"/jobs/{job_id}/status", json={"status": "x"}).status_code == 422
     )
-    assert client.get("/jobs/999").status_code == 404
+    missing = client.get("/jobs/999")
+    assert missing.status_code == 404
+    assert missing.json()["detail"] == "Bewerbung nicht gefunden"
 
     assert client.delete(f"/jobs/{job_id}").status_code == 204
     assert client.delete(f"/jobs/{job_id}").status_code == 404

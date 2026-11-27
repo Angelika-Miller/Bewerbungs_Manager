@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { deleteJob, updateStatus } from '../api/client'
-import { STATUS_LABELS, STATUSES } from '../lib/status'
+import StatusOptions from './StatusOptions'
 import StatusBadge from './StatusBadge'
 import type { Job, Status } from '../api/types'
 
@@ -62,11 +62,7 @@ function JobDetail({
               handleStatusChange(event.target.value as Status)
             }
           >
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
+            <StatusOptions />
           </select>
         </label>
         {error && <p role="alert">{error}</p>}

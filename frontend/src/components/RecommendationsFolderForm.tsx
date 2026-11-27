@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { setRecommendationsDir } from '../api/client'
 import { desktop } from '../lib/desktop'
+import { errorMessage } from '../lib/errors'
 
 interface RecommendationsFolderFormProps {
   current: string | null
@@ -28,9 +29,7 @@ function RecommendationsFolderForm({
       setSaved(folder)
       onSaved(folder)
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Speichern fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

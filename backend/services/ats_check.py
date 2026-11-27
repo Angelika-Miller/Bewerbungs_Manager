@@ -3,7 +3,7 @@ from enum import StrEnum
 from io import BytesIO
 
 from pydantic import BaseModel
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
 from pypdf.errors import PdfReadError
 
 MIN_TEXT_PER_PAGE = 30
@@ -29,6 +29,10 @@ class Severity(StrEnum):
     ERROR = "error"
     WARNING = "warning"
     INFO = "info"
+
+
+SEVERITY_ORDER = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
+MAX_FINDINGS_PER_CHECK = 3
 
 
 class AtsIssue(BaseModel):
@@ -60,7 +64,7 @@ def _snippet(text: str, start: int, end: int) -> str:
     return " ".join(text[left:right].split())
 
 
-def _column_starts(page) -> list[tuple[float, float]]:
+def _column_starts(page: PageObject) -> list[tuple[float, float]]:
     starts: list[tuple[float, float]] = []
 
     def visitor(text, cm, tm, font_dict, font_size):
@@ -95,7 +99,7 @@ def _has_columns(starts: list[tuple[float, float]]) -> bool:
     return False
 
 
-def _page_issues(number: int, text: str, page) -> list[AtsIssue]:
+def _page_issues(number: int, text: str, page: PageObject) -> list[AtsIssue]:
     issues: list[AtsIssue] = []
     if len(text.strip()) < MIN_TEXT_PER_PAGE:
         issues.append(
@@ -110,7 +114,7 @@ def _page_issues(number: int, text: str, page) -> list[AtsIssue]:
         )
         return issues
 
-    for match in list(UNREADABLE.finditer(text))[:3]:
+    for match in list(UNREADABLE.finditer(text))[:MAX_FINDINGS_PER_CHECK]:
         issues.append(
             AtsIssue(
                 severity=Severity.ERROR,
@@ -120,7 +124,9 @@ def _page_issues(number: int, text: str, page) -> list[AtsIssue]:
             )
         )
 
-    for word in [w for w in text.split() if len(w) >= LONG_WORD_LENGTH][:3]:
+    for word in [w for w in text.split() if len(w) >= LONG_WORD_LENGTH][
+        :MAX_FINDINGS_PER_CHECK
+    ]:
         issues.append(
             AtsIssue(
                 severity=Severity.WARNING,
@@ -130,7 +136,7 @@ def _page_issues(number: int, text: str, page) -> list[AtsIssue]:
             )
         )
 
-    for match in list(SPACED_LETTERS.finditer(text))[:3]:
+    for match in list(SPACED_LETTERS.finditer(text))[:MAX_FINDINGS_PER_CHECK]:
         issues.append(
             AtsIssue(
                 severity=Severity.WARNING,
@@ -215,8 +221,7 @@ def check_resume(data: bytes) -> AtsResult:
     full_text = "\n".join(page.text for page in pages)
     issues.extend(_document_issues(full_text, len(pages)))
 
-    order = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
-    issues.sort(key=lambda issue: (order[issue.severity], issue.page or 0))
+    issues.sort(key=lambda issue: (SEVERITY_ORDER[issue.severity], issue.page or 0))
 
     return AtsResult(
         page_count=len(pages),

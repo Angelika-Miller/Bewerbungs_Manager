@@ -9,6 +9,9 @@ import {
   restoreRecommendation,
 } from '../api/client'
 import { desktop } from '../lib/desktop'
+import { errorMessage } from '../lib/errors'
+import { formatDate } from '../lib/format'
+import RecommendationCard from '../components/RecommendationCard'
 import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
 import type {
   RecommendationDocument,
@@ -16,24 +19,11 @@ import type {
   RecommendationList,
 } from '../api/types'
 
-const DOCUMENT_LABELS: Record<RecommendationDocument['kind'], string> = {
-  cv: 'Lebenslauf',
-  cover_letter: 'Anschreiben',
-}
-
 interface RecommendationsPageProps {
   onFolderSaved: () => void
 }
 
 type View = 'new' | 'dismissed'
-
-function formatDate(value: string | null) {
-  if (!value) {
-    return null
-  }
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('de-DE')
-}
 
 function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
   const navigate = useNavigate()
@@ -49,11 +39,7 @@ function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
         setData(list)
         setError(null)
       })
-      .catch((caught) =>
-        setError(
-          caught instanceof Error ? caught.message : 'Laden fehlgeschlagen',
-        ),
-      )
+      .catch((caught) => setError(errorMessage(caught, 'Laden fehlgeschlagen')))
   }, [])
 
   useEffect(() => {
@@ -62,45 +48,38 @@ function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
 
   async function run(
     item: RecommendationItem,
-    action: () => Promise<unknown>,
+    action: (key: string) => Promise<unknown>,
     message: string,
   ) {
     setBusyKey(item.key)
     setError(null)
     try {
-      await action()
+      await action(item.key)
       setNotice(message)
       load()
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Aktion fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'Aktion fehlgeschlagen'))
     } finally {
       setBusyKey(null)
     }
   }
 
-  async function openDocument(
+  async function openOnDesktop(path: string) {
+    const problem = await desktop?.openPath(path)
+    if (problem) {
+      setError(problem)
+    }
+  }
+
+  function openDocument(
     item: RecommendationItem,
     document: RecommendationDocument,
   ) {
     if (desktop) {
-      const problem = await desktop.openPath(document.path)
-      if (problem) {
-        setError(problem)
-      }
+      openOnDesktop(document.path)
       return
     }
     window.open(recommendationDocumentUrl(item.key, document.name), '_blank')
-  }
-
-  async function openFolder(item: RecommendationItem) {
-    if (desktop && item.folder_path) {
-      const problem = await desktop.openPath(item.folder_path)
-      if (problem) {
-        setError(problem)
-      }
-    }
   }
 
   async function checkCv(
@@ -113,9 +92,7 @@ function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
       const result = await checkRecommendationCv(item.key, document.name)
       navigate('/ats', { state: { result, fileName: document.name } })
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'ATS-Prüfung fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'ATS-Prüfung fehlgeschlagen'))
       setBusyKey(null)
     }
   }
@@ -220,134 +197,40 @@ function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
           ) : (
             <ul className="offer-list">
               {visible.map((item) => {
-                const rec = item.recommendation
-                const meta = [
-                  rec.location,
-                  rec.working_hours,
-                  rec.salary,
-                  rec.found_at && `gefunden am ${formatDate(rec.found_at)}`,
-                ].filter(Boolean)
+                const company = item.recommendation.company
                 return (
-                  <li key={item.key} className="offer recommendation">
-                    <div>
-                      <h2>
-                        {rec.url ? (
-                          <a href={rec.url} target="_blank" rel="noreferrer">
-                            {rec.title ?? rec.company}
-                          </a>
-                        ) : (
-                          (rec.title ?? rec.company)
-                        )}
-                      </h2>
-                      <p className="recommendation-company">{rec.company}</p>
-                      {meta.length > 0 && <p>{meta.join(' · ')}</p>}
-                      {rec.reason && (
-                        <p className="recommendation-reason">{rec.reason}</p>
-                      )}
-                      {rec.keywords.length > 0 && (
-                        <ul className="keyword-list" aria-label="Keywords">
-                          {rec.keywords.map((keyword) => (
-                            <li key={keyword}>{keyword}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {item.documents.length > 0 ? (
-                        <div className="document-row">
-                          {item.documents.map((document) => (
-                            <button
-                              key={document.name}
-                              type="button"
-                              className="secondary small"
-                              onClick={() => openDocument(item, document)}
-                              title={document.name}
-                            >
-                              {DOCUMENT_LABELS[document.kind]} (
-                              {document.extension.toUpperCase()})
-                            </button>
-                          ))}
-                          {item.documents
-                            .filter(
-                              (document) =>
-                                document.kind === 'cv' &&
-                                document.extension === 'pdf',
-                            )
-                            .map((document) => (
-                              <button
-                                key={`ats-${document.name}`}
-                                type="button"
-                                className="secondary small"
-                                onClick={() => checkCv(item, document)}
-                                disabled={busyKey === item.key}
-                              >
-                                Lebenslauf per ATS prüfen
-                              </button>
-                            ))}
-                          {desktop && item.folder_path && (
-                            <button
-                              type="button"
-                              className="secondary small"
-                              onClick={() => openFolder(item)}
-                            >
-                              Ordner öffnen
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <p className="hint">Noch keine Unterlagen im Ordner.</p>
-                      )}
-                      {rec.cv_layout && (
-                        <p className="hint">Lebenslauf {rec.cv_layout}</p>
-                      )}
-                    </div>
-                    <div className="recommendation-actions">
-                      {view === 'new' ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busyKey === item.key}
-                            onClick={() =>
-                              run(
-                                item,
-                                () => acceptRecommendation(item.key),
-                                `${rec.company} ist jetzt als „Offen“ in deinen Bewerbungen.`,
-                              )
-                            }
-                          >
-                            Als offen übernehmen
-                          </button>
-                          <button
-                            type="button"
-                            className="secondary"
-                            disabled={busyKey === item.key}
-                            onClick={() =>
-                              run(
-                                item,
-                                () => dismissRecommendation(item.key),
-                                `${rec.company} wurde verworfen.`,
-                              )
-                            }
-                          >
-                            Verwerfen
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="secondary"
-                          disabled={busyKey === item.key}
-                          onClick={() =>
-                            run(
-                              item,
-                              () => restoreRecommendation(item.key),
-                              `${rec.company} ist wieder unter „Neu“.`,
-                            )
-                          }
-                        >
-                          Wiederherstellen
-                        </button>
-                      )}
-                    </div>
-                  </li>
+                  <RecommendationCard
+                    key={item.key}
+                    item={item}
+                    dismissed={view === 'dismissed'}
+                    busy={busyKey === item.key}
+                    onAccept={() =>
+                      run(
+                        item,
+                        acceptRecommendation,
+                        `${company} ist jetzt als „Offen“ in deinen Bewerbungen.`,
+                      )
+                    }
+                    onDismiss={() =>
+                      run(
+                        item,
+                        dismissRecommendation,
+                        `${company} wurde verworfen.`,
+                      )
+                    }
+                    onRestore={() =>
+                      run(
+                        item,
+                        restoreRecommendation,
+                        `${company} ist wieder unter „Neu“.`,
+                      )
+                    }
+                    onOpenDocument={(document) => openDocument(item, document)}
+                    onCheckCv={(document) => checkCv(item, document)}
+                    onOpenFolder={() =>
+                      item.folder_path && openOnDesktop(item.folder_path)
+                    }
+                  />
                 )
               })}
             </ul>

@@ -12,6 +12,7 @@ HEADERS = {
 }
 TIMEOUT_SECONDS = 15
 PAGE_SIZE = 25
+DETAIL_API_VERSIONS = ("v4", "v3")
 
 WORKING_HOURS = {
     "VOLLZEIT": "Vollzeit",
@@ -50,7 +51,7 @@ class JobSearchError(Exception):
 
 def _get(path: str, params: dict | None = None) -> requests.Response:
     try:
-        response = requests.get(
+        return requests.get(
             f"{BASE_URL}{path}",
             params=params,
             headers=HEADERS,
@@ -60,7 +61,26 @@ def _get(path: str, params: dict | None = None) -> requests.Response:
         raise JobSearchError(
             "Die Jobsuche der Bundesagentur ist nicht erreichbar."
         ) from error
-    return response
+
+
+def _json(response: requests.Response) -> dict:
+    if response.status_code in (401, 403):
+        raise JobSearchError(
+            "Die Jobsuche der Bundesagentur hat die Anfrage abgelehnt "
+            f"(Status {response.status_code}). Vermutlich wurde die "
+            "Schnittstelle geändert."
+        )
+    if response.status_code != 200:
+        raise JobSearchError(
+            f"Die Jobsuche hat mit Status {response.status_code} geantwortet."
+        )
+    try:
+        data = response.json()
+    except ValueError as error:
+        raise JobSearchError(
+            "Die Jobsuche hat keine gültigen Daten geliefert."
+        ) from error
+    return data if isinstance(data, dict) else {}
 
 
 def _location(place: dict | None) -> str | None:
@@ -119,18 +139,7 @@ def search_jobs(what: str, where: str, radius: int, page: int) -> JobSearchResul
     if where:
         params["wo"] = where
 
-    response = _get("/pc/v6/jobs", params)
-    if response.status_code in (401, 403):
-        raise JobSearchError(
-            "Die Jobsuche der Bundesagentur hat die Anfrage abgelehnt "
-            f"(Status {response.status_code}). Vermutlich wurde die "
-            "Schnittstelle geändert."
-        )
-    if response.status_code != 200:
-        raise JobSearchError(
-            f"Die Jobsuche hat mit Status {response.status_code} geantwortet."
-        )
-    data = response.json()
+    data = _json(_get("/pc/v6/jobs", params))
     offers = [
         offer for offer in (_offer(item) for item in _items(data)) if offer is not None
     ]
@@ -141,20 +150,24 @@ def search_jobs(what: str, where: str, radius: int, page: int) -> JobSearchResul
     )
 
 
+def _details(refnr: str, data: dict) -> JobOfferDetails:
+    hours = [
+        WORKING_HOURS.get(entry, entry.title())
+        for entry in data.get("arbeitszeitmodelle") or []
+    ]
+    return JobOfferDetails(
+        refnr=refnr,
+        description=data.get("stellenangebotsBeschreibung")
+        or data.get("stellenbeschreibung"),
+        working_hours=", ".join(hours) or None,
+    )
+
+
 def job_details(refnr: str) -> JobOfferDetails:
     code = base64.b64encode(refnr.encode()).decode()
-    for version in ("v4", "v3"):
-        response = _get(f"/pc/{version}/jobdetails/{code}")
-        if response.status_code == 200:
-            data = response.json()
-            hours = [
-                WORKING_HOURS.get(entry, entry.title())
-                for entry in data.get("arbeitszeitmodelle") or []
-            ]
-            return JobOfferDetails(
-                refnr=refnr,
-                description=data.get("stellenangebotsBeschreibung")
-                or data.get("stellenbeschreibung"),
-                working_hours=", ".join(hours) or None,
-            )
+    for version in DETAIL_API_VERSIONS:
+        try:
+            return _details(refnr, _json(_get(f"/pc/{version}/jobdetails/{code}")))
+        except JobSearchError:
+            continue
     return JobOfferDetails(refnr=refnr)

@@ -4,7 +4,7 @@ import logo from '../assets/logo.png'
 import { desktop } from '../lib/desktop'
 import Icon from './Icon'
 import { ICONS } from '../lib/icons'
-import type { Theme } from '../hooks/useTheme'
+import type { Theme } from '../lib/theme'
 
 const LINKS = [
   { to: '/', label: 'Bewerbungen', icon: ICONS.applications },
@@ -75,7 +75,6 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
 
       <button
         type="button"
-        className="sidebar-theme"
         onClick={onToggleTheme}
         aria-label={`${themeLabel}, wechseln zu ${otherThemeLabel}`}
         title={`Wechseln zu ${otherThemeLabel}`}

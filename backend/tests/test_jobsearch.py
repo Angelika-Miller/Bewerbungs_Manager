@@ -57,7 +57,9 @@ def test_search_maps_fields(
         return FakeResponse(200, SEARCH)
 
     monkeypatch.setattr(job_search.requests, "get", fake_get)
-    result = client.get("/jobsearch", params={"was": "C#", "wo": "Berlin"}).json()
+    result = client.get(
+        "/jobsearch", params={"query": "C#", "location": "Berlin"}
+    ).json()
 
     assert calls[0][1]["was"] == "C#"
     assert calls[0][2]["X-API-Key"] == "jobboerse-jobsuche"
@@ -78,7 +80,7 @@ def test_search_reads_v6_response(
         return FakeResponse(200, SEARCH_V6)
 
     monkeypatch.setattr(job_search.requests, "get", fake_get)
-    offer = client.get("/jobsearch", params={"was": "Junior"}).json()["offers"][0]
+    offer = client.get("/jobsearch", params={"query": "Junior"}).json()["offers"][0]
 
     assert urls[0].endswith("/pc/v6/jobs")
     assert offer["title"] == "Junior Entwickler C# (m/w/d)"
@@ -95,7 +97,7 @@ def test_forbidden_gives_clear_message(
     monkeypatch.setattr(
         job_search.requests, "get", lambda *args, **kwargs: FakeResponse(403, {})
     )
-    response = client.get("/jobsearch", params={"was": "x"})
+    response = client.get("/jobsearch", params={"query": "x"})
     assert response.status_code == 502
     assert "abgelehnt" in response.json()["detail"]
 
@@ -130,6 +132,24 @@ def test_unreachable_api_returns_502(
         raise requests.ConnectionError("offline")
 
     monkeypatch.setattr(job_search.requests, "get", fake_get)
-    response = client.get("/jobsearch", params={"was": "x"})
+    response = client.get("/jobsearch", params={"query": "x"})
     assert response.status_code == 502
     assert "nicht erreichbar" in response.json()["detail"]
+
+
+class BrokenJsonResponse:
+    status_code = 200
+
+    def json(self) -> dict:
+        raise ValueError("kein JSON")
+
+
+def test_invalid_json_returns_502(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        job_search.requests, "get", lambda *args, **kwargs: BrokenJsonResponse()
+    )
+    response = client.get("/jobsearch", params={"query": "x"})
+    assert response.status_code == 502
+    assert "keine gültigen Daten" in response.json()["detail"]

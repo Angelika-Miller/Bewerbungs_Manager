@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import CodeBlock from '../components/CodeBlock'
 
-export function slugify(text: string): string {
+function slugify(text: string): string {
   return text
     .toLowerCase()
     .trim()
@@ -30,7 +30,11 @@ function renderInline(text: string): ReactNode[] {
       if (href.startsWith('#')) {
         const id = href.slice(1)
         return (
-          <a key={index} href={href} onClick={(event) => scrollToAnchor(event, id)}>
+          <a
+            key={index}
+            href={href}
+            onClick={(event) => scrollToAnchor(event, id)}
+          >
             {label}
           </a>
         )
@@ -96,7 +100,9 @@ export function renderMarkdown(source: string): ReactNode[] {
       const quote = collect((current) => current.startsWith('>'))
       blocks.push(
         <blockquote key={key}>
-          {renderInline(quote.map((current) => current.replace(/^>\s?/, '')).join(' '))}
+          {renderInline(
+            quote.map((current) => current.replace(/^>\s?/, '')).join(' '),
+          )}
         </blockquote>,
       )
     } else if (line.startsWith('|')) {
@@ -144,7 +150,8 @@ export function renderMarkdown(source: string): ReactNode[] {
       )
     } else {
       const paragraph = collect(
-        (current) => current.trim() !== '' && !/^(#|>|\||- |\d+\. |---|```)/.test(current),
+        (current) =>
+          current.trim() !== '' && !/^(#|>|\||- |\d+\. |---|```)/.test(current),
       )
       if (paragraph.length === 0) {
         paragraph.push(line)

@@ -15,8 +15,8 @@ export interface Job {
 
 export interface JobCreate {
   company: string
-  location: string | null
   status: Status
+  location?: string | null
   contact_person?: string | null
   website?: string | null
   job_field?: string | null
@@ -54,11 +54,16 @@ export interface AtsIssue {
   snippet: string | null
 }
 
+export interface AtsPage {
+  number: number
+  text: string
+}
+
 export interface AtsResult {
   page_count: number
   word_count: number
   issues: AtsIssue[]
-  pages: { number: number; text: string }[]
+  pages: AtsPage[]
 }
 
 export interface JobOffer {
@@ -106,8 +111,12 @@ export interface Recommendation {
   keywords: string[]
 }
 
+export type DocumentKind = 'cv' | 'cover_letter'
+
+export type Decision = 'accepted' | 'dismissed'
+
 export interface RecommendationDocument {
-  kind: 'cv' | 'cover_letter'
+  kind: DocumentKind
   name: string
   path: string
   extension: string
@@ -115,7 +124,7 @@ export interface RecommendationDocument {
 
 export interface RecommendationItem {
   key: string
-  decision: 'accepted' | 'dismissed' | null
+  decision: Decision | null
   folder_path: string | null
   documents: RecommendationDocument[]
   recommendation: Recommendation

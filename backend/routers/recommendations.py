@@ -6,7 +6,8 @@ from fastapi.responses import FileResponse
 from core.app_state import state
 from core.dependencies import Repository
 from core.models import Job
-from services.ats_check import AtsResult, InvalidPdfError, check_resume
+from routers.tools import check_resume_or_400
+from services.ats_check import AtsResult
 from services.recommendations import (
     Decision,
     RecommendationFileError,
@@ -76,7 +77,4 @@ def recommendation_ats_check(key: str, name: str) -> AtsResult:
         raise HTTPException(
             status_code=400, detail="Die ATS-Prüfung braucht den Lebenslauf als PDF."
         )
-    try:
-        return check_resume(path.read_bytes())
-    except InvalidPdfError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
+    return check_resume_or_400(path.read_bytes())

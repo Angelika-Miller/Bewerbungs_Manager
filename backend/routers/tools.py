@@ -13,20 +13,24 @@ from services.job_search import (
 router = APIRouter(tags=["Werkzeuge"])
 
 
-@router.post("/ats/check")
-def ats_check(file: UploadFile) -> AtsResult:
+def check_resume_or_400(data: bytes) -> AtsResult:
     try:
-        return check_resume(read_upload(file))
+        return check_resume(data)
     except InvalidPdfError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 
+@router.post("/ats/check")
+def ats_check(file: UploadFile) -> AtsResult:
+    return check_resume_or_400(read_upload(file))
+
+
 @router.get("/jobsearch")
 def jobsearch(
-    was: str = "", wo: str = "", umkreis: int = 25, page: int = 1
+    query: str = "", location: str = "", radius: int = 25, page: int = 1
 ) -> JobSearchResult:
     try:
-        return search_jobs(was.strip(), wo.strip(), umkreis, page)
+        return search_jobs(query.strip(), location.strip(), radius, page)
     except JobSearchError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
 

@@ -5,14 +5,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from core.models import Job, Status
-
-STATUS_LABELS = {
-    Status.OPEN: "Offen",
-    Status.APPLIED: "Beworben",
-    Status.INTERVIEW: "Vorstellungsgespräch",
-    Status.REJECTED: "Abgelehnt",
-}
+from core.models import STATUS_LABELS, Job
 
 COLUMNS: list[tuple[str, Callable[[Job], str]]] = [
     ("Firma", lambda job: job.company),
@@ -35,12 +28,13 @@ def jobs_to_xlsx(jobs: list[Job]) -> bytes:
     sheet = workbook.active
     sheet.title = "Bewerbungen"
 
-    sheet.append([title for title, _ in COLUMNS])
+    titles = [title for title, _ in COLUMNS]
+    sheet.append(titles)
     for cell in sheet[1]:
         cell.font = Font(bold=True)
         cell.fill = HEADER_FILL
 
-    website_column = [title for title, _ in COLUMNS].index("Webseite") + 1
+    website_column = titles.index("Webseite") + 1
     for job in jobs:
         sheet.append([value(job) for _, value in COLUMNS])
         if job.website:

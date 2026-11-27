@@ -1,5 +1,5 @@
 import type { JobFilterValues } from '../lib/filter'
-import { STATUS_LABELS, STATUSES } from '../lib/status'
+import StatusOptions from './StatusOptions'
 import type { Status } from '../api/types'
 
 interface JobFilterProps {
@@ -29,11 +29,7 @@ function JobFilter({ value, onChange }: JobFilterProps) {
           }
         >
           <option value="all">Alle</option>
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
-            </option>
-          ))}
+          <StatusOptions />
         </select>
       </label>
     </div>

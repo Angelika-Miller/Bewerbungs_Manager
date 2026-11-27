@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, SubmitEvent } from 'react'
 import { createJob, updateJob } from '../api/client'
-import { STATUS_LABELS, STATUSES } from '../lib/status'
+import { errorMessage } from '../lib/errors'
+import StatusOptions from './StatusOptions'
+import TextField from './TextField'
 import type { Job, JobCreate, Status } from '../api/types'
 
 const DEFAULT_JOB_FIELDS = [
@@ -46,6 +48,13 @@ function toFormValues(job: Job | null): FormValues {
   }
 }
 
+function splitKeywords(value: string): string[] {
+  return value
+    .split(',')
+    .map((keyword) => keyword.trim())
+    .filter((keyword) => keyword !== '')
+}
+
 function optional(value: string): string | null {
   const trimmed = value.trim()
   return trimmed === '' ? null : trimmed
@@ -67,10 +76,7 @@ function toPayload(values: FormValues): JobCreate {
     contact_person: optional(values.contact_person),
     website: normalizeWebsite(values.website),
     job_field: optional(values.job_field),
-    keywords: values.keywords
-      .split(',')
-      .map((keyword) => keyword.trim())
-      .filter((keyword) => keyword !== ''),
+    keywords: splitKeywords(values.keywords),
     working_hours: optional(values.working_hours),
     description: optional(values.description),
   }
@@ -120,9 +126,7 @@ function JobFormDialog({
         : await createJob(payload)
       onSaved(saved)
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Speichern fehlgeschlagen',
-      )
+      setError(errorMessage(caught, 'Speichern fehlgeschlagen'))
       setSaving(false)
     }
   }
@@ -140,88 +144,60 @@ function JobFormDialog({
           {job ? 'Bewerbung bearbeiten' : 'Bewerbung hinzufügen'}
         </h2>
 
-        <label>
-          Firma (Pflichtfeld)
-          <input
-            value={values.company}
-            onChange={(event) => update('company', event.target.value)}
-            required
-            autoFocus
-          />
-        </label>
+        <TextField
+          label="Firma (Pflichtfeld)"
+          value={values.company}
+          onValueChange={(value) => update('company', value)}
+          required
+          autoFocus
+        />
         <label>
           Status
           <select
             value={values.status}
             onChange={(event) => update('status', event.target.value)}
           >
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
+            <StatusOptions />
           </select>
         </label>
-        <label>
-          Standort
-          <input
-            value={values.location}
-            onChange={(event) => update('location', event.target.value)}
-            placeholder="zum Beispiel Stuttgart"
-          />
-        </label>
-        <label>
-          Arbeitszeit
-          <input
-            list="working-hours-options"
-            value={values.working_hours}
-            onChange={(event) => update('working_hours', event.target.value)}
-            placeholder="Vollzeit, Teilzeit"
-          />
-          <datalist id="working-hours-options">
-            {WORKING_HOURS.map((option) => (
-              <option key={option} value={option} />
-            ))}
-          </datalist>
-        </label>
-        <label>
-          Ansprechpartner
-          <input
-            value={values.contact_person}
-            onChange={(event) => update('contact_person', event.target.value)}
-          />
-        </label>
-        <label>
-          Webseite der Stelle
-          <input
-            value={values.website}
-            onChange={(event) => update('website', event.target.value)}
-            placeholder="firma.de/karriere"
-            inputMode="url"
-          />
-        </label>
-        <label>
-          Jobrichtung
-          <input
-            list="job-field-options"
-            value={values.job_field}
-            onChange={(event) => update('job_field', event.target.value)}
-            placeholder="auswählen oder eigene eingeben"
-          />
-          <datalist id="job-field-options">
-            {jobFields.map((option) => (
-              <option key={option} value={option} />
-            ))}
-          </datalist>
-        </label>
-        <label>
-          Keywords
-          <input
-            value={values.keywords}
-            onChange={(event) => update('keywords', event.target.value)}
-            placeholder="mit Komma trennen: C#, SQL, React"
-          />
-        </label>
+        <TextField
+          label="Standort"
+          value={values.location}
+          onValueChange={(value) => update('location', value)}
+          placeholder="zum Beispiel Stuttgart"
+        />
+        <TextField
+          label="Arbeitszeit"
+          value={values.working_hours}
+          onValueChange={(value) => update('working_hours', value)}
+          placeholder="Vollzeit, Teilzeit"
+          suggestions={WORKING_HOURS}
+        />
+        <TextField
+          label="Ansprechpartner"
+          value={values.contact_person}
+          onValueChange={(value) => update('contact_person', value)}
+        />
+        <TextField
+          label="Webseite der Stelle"
+          value={values.website}
+          onValueChange={(value) => update('website', value)}
+          placeholder="firma.de/karriere"
+          inputMode="url"
+        />
+        <TextField
+          label="Jobrichtung"
+          value={values.job_field}
+          onValueChange={(value) => update('job_field', value)}
+          placeholder="auswählen oder eigene eingeben"
+          suggestions={jobFields}
+        />
+        <TextField
+          label="Keywords"
+          value={values.keywords}
+          onValueChange={(value) => update('keywords', value)}
+          placeholder="mit Komma trennen: C#, SQL, React"
+        />
         <label className="full">
           Beschreibung
           <textarea

@@ -1,5 +1,5 @@
 import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
-import SetupPage from './SetupPage'
+import StorageForm from '../components/StorageForm'
 import type { ConfigStatus } from '../api/types'
 
 interface SettingsPageProps {
@@ -16,7 +16,8 @@ function SettingsPage({
   return (
     <>
       <h1>Einstellungen</h1>
-      <SetupPage current={config} onDone={onSetupDone} embedded />
+      <h2>Speicherung einrichten</h2>
+      <StorageForm current={config} onDone={onSetupDone} />
       <h2>Empfehlungen von Claude</h2>
       <RecommendationsFolderForm
         current={config.recommendations_dir}

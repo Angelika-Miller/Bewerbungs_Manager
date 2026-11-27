@@ -1,33 +1,49 @@
+import logging
 from pathlib import Path
 
-from fastapi import HTTPException
-
-from core.config import AppConfig, StorageType, data_dir
+from core.config import AppConfig, SqlServerSettings, StorageType, data_dir
 from repositories.base import JobRepository
 from repositories.json_repo import JsonRepository
 from repositories.sqlite_repo import SqliteRepository
 
+logger = logging.getLogger(__name__)
 
-def storage_location(config: AppConfig) -> str:
-    if config.storage == StorageType.SQLITE:
-        return str(data_dir() / "jobs.db")
-    if config.storage == StorageType.JSON:
-        return str(data_dir() / "jobs.json")
+STORAGE_FILES = {
+    StorageType.SQLITE: "jobs.db",
+    StorageType.JSON: "jobs.json",
+}
+
+
+def _sqlserver_settings(config: AppConfig) -> SqlServerSettings:
     if config.sqlserver is None:
         raise ValueError("SQL Server benötigt Server und Datenbank")
-    return f"{config.sqlserver.server} / {config.sqlserver.database}"
+    return config.sqlserver
+
+
+def storage_file(config: AppConfig) -> Path | None:
+    file_name = STORAGE_FILES.get(config.storage)
+    return data_dir() / file_name if file_name else None
+
+
+def storage_location(config: AppConfig) -> str:
+    file = storage_file(config)
+    if file is not None:
+        return str(file)
+    settings = _sqlserver_settings(config)
+    return f"{settings.server} / {settings.database}"
 
 
 def create_repository(config: AppConfig) -> JobRepository:
-    if config.storage == StorageType.SQLITE:
-        return SqliteRepository(Path(storage_location(config)))
-    if config.storage == StorageType.JSON:
-        return JsonRepository(Path(storage_location(config)))
-    if config.sqlserver is None:
-        raise ValueError("SQL Server benötigt Server und Datenbank")
-    from repositories.sqlserver_repo import SqlServerRepository
+    match config.storage:
+        case StorageType.SQLITE:
+            return SqliteRepository(data_dir() / STORAGE_FILES[StorageType.SQLITE])
+        case StorageType.JSON:
+            return JsonRepository(data_dir() / STORAGE_FILES[StorageType.JSON])
+        case StorageType.SQLSERVER:
+            from repositories.sqlserver_repo import SqlServerRepository
 
-    return SqlServerRepository(config.sqlserver.server, config.sqlserver.database)
+            settings = _sqlserver_settings(config)
+            return SqlServerRepository(settings.server, settings.database)
 
 
 class AppState:
@@ -49,16 +65,7 @@ class AppState:
         try:
             self.activate(config)
         except Exception:
-            self.config = None
-            self.repository = None
+            logger.exception("Gespeicherte Konfiguration konnte nicht geladen werden")
 
 
 state = AppState()
-
-
-def get_repository() -> JobRepository:
-    if state.repository is None:
-        raise HTTPException(
-            status_code=503, detail="Speicherung ist nicht eingerichtet"
-        )
-    return state.repository

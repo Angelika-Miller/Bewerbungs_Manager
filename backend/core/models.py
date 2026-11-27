@@ -32,3 +32,11 @@ class Job(JobBase):
 
 class StatusUpdate(BaseModel):
     status: Status
+
+
+STATUS_LABELS = {
+    Status.OPEN: "Offen",
+    Status.APPLIED: "Beworben",
+    Status.INTERVIEW: "Vorstellungsgespräch",
+    Status.REJECTED: "Abgelehnt",
+}
