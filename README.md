@@ -7,10 +7,13 @@ Eine Desktop-Anwendung, mit der man Bewerbungen verwaltet, auswertet und den Leb
 - **Bewerbungen:** Liste mit Firma, Standort und Status, Filter nach Status und Suchtext, Detailseite mit allen Feldern, Status ändern, Löschen
 - **Stellensuche:** Suche in der Jobbörse der Bundesagentur für Arbeit, Übernahme einer Stelle mit Beschreibung in die eigene Liste
 - **Statistik:** Diagramm der Bewerbungen nach Status, Export als PNG
-- **Excel-Export:** alle Bewerbungen als `.xlsx` mit Filter und klickbaren Links
+- **Excel-Export und -Import:** alle Bewerbungen als `.xlsx`, eigene Listen übernehmen
+- **Empfehlung von Claude:** Stellen von einem geplanten Claude-Task mit passendem Lebenslauf und Anschreiben
 - **ATS-Prüfung:** zeigt, ob ein Lebenslauf (PDF) maschinell lesbar ist, wo es Probleme gibt und in welcher Reihenfolge ein Programm den Text liest
 - **Speicherung nach Wahl:** SQLite, JSON-Datei oder SQL Server, ausgewählt beim ersten Start
 - **Oberfläche:** einklappbare Sidebar, helles und dunkles Design in der Farbpalette „Minzfrische“
+
+**Handbuch für Nutzer:** [docs/HANDBUCH.md](docs/HANDBUCH.md)
 
 ## Technik
 
@@ -24,8 +27,34 @@ Eine Desktop-Anwendung, mit der man Bewerbungen verwaltet, auswertet und den Leb
 ### Architektur
 
 - **Strategy Pattern:** Die abstrakte Klasse `JobRepository` (`backend/repositories/base.py`) beschreibt die Speicherung. `SqliteRepository`, `JsonRepository` und `SqlServerRepository` setzen sie um. Die Routen kennen nur die Schnittstelle.
-- **Singleton:** `AppState` in `backend/app_state.py` hält die Konfiguration und das aktive Repository. Die Datenbankverbindung wird pro Anfrage geöffnet und geschlossen.
+- **Singleton:** `AppState` in `backend/core/app_state.py` hält die Konfiguration und das aktive Repository. Die Datenbankverbindung wird pro Anfrage geöffnet und geschlossen.
 - **Konfiguration:** `config.json` im Benutzerordner. Fehlt sie oder funktioniert die Speicherung nicht mehr, zeigt die App die Auswahl erneut.
+
+## Projektstruktur
+
+```
+bewerbungs-manager/
+  backend/                Python mit FastAPI
+    main.py               App zusammenbauen, Router einbinden
+    run.py                Start für das gepackte Programm
+    core/                 Konfiguration, Datenmodelle, aktives Repository
+    repositories/         Speicherung: SQLite, JSON, SQL Server (Strategy Pattern)
+    routers/              HTTP-Routen, nach Thema getrennt
+    services/             Logik: ATS-Prüfung, Excel, Stellensuche, Empfehlungen
+    tests/                pytest
+  frontend/               React mit TypeScript
+    src/
+      api/                Aufrufe ans Backend und gemeinsame Typen
+      components/         wiederverwendbare Bausteine (Sidebar, Dialog, Badge)
+      pages/              eine Datei pro Seite der Navigation
+      lib/                Hilfsfunktionen ohne Oberfläche
+      hooks/              eigene React-Hooks
+      styles/             globales CSS mit Farbvariablen
+      assets/             Logo und Icons
+  desktop/                Electron-Hülle, Icon, Installer-Einstellungen
+  docs/                   Handbuch und Terminal-Befehle
+  scripts/                Build-Skript für den Installer
+```
 
 ## Datenschutz
 
