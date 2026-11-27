@@ -72,3 +72,17 @@ def test_invalid_files(configured_client: TestClient) -> None:
     response = upload(configured_client, no_company)
     assert response.status_code == 400
     assert "Firma" in response.json()["detail"]
+
+
+def test_import_new_status_labels(configured_client: TestClient) -> None:
+    data = workbook_bytes(
+        [
+            ["Firma", "Status"],
+            ["Alpha", "Keine Antwort"],
+            ["Beta", "Stelle geschlossen"],
+        ]
+    )
+    assert upload(configured_client, data).json()["imported"] == 2
+
+    statuses = [job["status"] for job in configured_client.get("/jobs").json()]
+    assert statuses == ["no_response", "closed"]

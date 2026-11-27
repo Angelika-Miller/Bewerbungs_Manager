@@ -21,7 +21,9 @@ export const CHART_THEMES: Record<Theme, ChartTheme> = {
       open: '#6b7280',
       applied: '#15803d',
       interview: '#1d4ed8',
+      no_response: '#ca8a04',
       rejected: '#b91c1c',
+      closed: '#7c3aed',
     },
   },
   dark: {
@@ -34,7 +36,9 @@ export const CHART_THEMES: Record<Theme, ChartTheme> = {
       open: '#9ca3af',
       applied: '#4ade80',
       interview: '#60a5fa',
+      no_response: '#facc15',
       rejected: '#f87171',
+      closed: '#a78bfa',
     },
   },
 }

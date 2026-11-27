@@ -8,6 +8,8 @@ class Status(StrEnum):
     APPLIED = "applied"
     REJECTED = "rejected"
     INTERVIEW = "interview"
+    NO_RESPONSE = "no_response"
+    CLOSED = "closed"
 
 
 class JobBase(BaseModel):
@@ -38,5 +40,7 @@ STATUS_LABELS = {
     Status.OPEN: "Offen",
     Status.APPLIED: "Beworben",
     Status.INTERVIEW: "Vorstellungsgespräch",
+    Status.NO_RESPONSE: "Keine Antwort",
     Status.REJECTED: "Abgelehnt",
+    Status.CLOSED: "Stelle geschlossen",
 }

@@ -54,3 +54,12 @@ def test_update_all_fields(configured_client: TestClient) -> None:
     stored = client.get(f"/jobs/{job_id}").json()
     assert stored == {"id": job_id, **changes}
     assert client.put("/jobs/999", json=changes).status_code == 404
+
+
+def test_new_statuses(configured_client: TestClient) -> None:
+    job_id = configured_client.post("/jobs", json={"company": "Gamma"}).json()["id"]
+    for status in ("no_response", "closed"):
+        response = configured_client.patch(
+            f"/jobs/{job_id}/status", json={"status": status}
+        )
+        assert response.json()["status"] == status

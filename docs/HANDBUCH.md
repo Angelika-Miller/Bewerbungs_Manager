@@ -81,7 +81,7 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 - **„Als PNG exportieren“** speichert das Diagramm als Bild.
 
 **Gut zu wissen**
-- Die Farben: grau offen, grün beworben, blau Gespräch, rot abgelehnt.
+- Die Farben: grau offen, grün beworben, blau Gespräch, gelb keine Antwort, rot abgelehnt, lila Stelle geschlossen.
 
 ---
 

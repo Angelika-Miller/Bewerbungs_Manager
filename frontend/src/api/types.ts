@@ -1,4 +1,5 @@
-export type Status = 'open' | 'applied' | 'rejected' | 'interview'
+export type Status =
+  'open' | 'applied' | 'interview' | 'no_response' | 'rejected' | 'closed'
 
 export interface Job {
   id: number

@@ -16,6 +16,9 @@ import { downloadSvgAsPng } from '../lib/exportPng'
 import type { Status } from '../api/types'
 import type { Theme } from '../lib/theme'
 
+const BAR_ROW_HEIGHT = 44
+const CHART_PADDING = 40
+
 export interface StatusCount {
   status: Status
   label: string
@@ -52,7 +55,10 @@ function StatusChart({ counts, total, theme }: StatusChartProps) {
         <p>Noch keine Bewerbungen vorhanden.</p>
       ) : (
         <div ref={chartRef} className="chart">
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer
+            width="100%"
+            height={counts.length * BAR_ROW_HEIGHT + CHART_PADDING}
+          >
             <BarChart
               data={counts}
               layout="vertical"
