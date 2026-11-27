@@ -1,4 +1,4 @@
-import type { Status } from '../api/types'
+import type { Job, Status } from '../api/types'
 
 export const STATUSES: Status[] = [
   'open',
@@ -25,4 +25,19 @@ export const STATUS_ICONS: Record<Status, string> = {
   no_response: '…',
   rejected: '✕',
   closed: '⊘',
+}
+
+const LIST_ORDER: Status[] = [
+  'open',
+  'applied',
+  'interview',
+  'closed',
+  'no_response',
+  'rejected',
+]
+
+export function sortByStatus(jobs: Job[]): Job[] {
+  return [...jobs].sort(
+    (a, b) => LIST_ORDER.indexOf(a.status) - LIST_ORDER.indexOf(b.status),
+  )
 }

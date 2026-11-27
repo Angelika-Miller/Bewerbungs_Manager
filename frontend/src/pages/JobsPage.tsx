@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { downloadJobsExcel, getJobs, importJobsExcel } from '../api/client'
 import { errorMessage } from '../lib/errors'
 import { EMPTY_FILTER, matchesFilter } from '../lib/filter'
+import { sortByStatus } from '../lib/status'
 import type { JobFilterValues } from '../lib/filter'
 import JobDetail from '../components/JobDetail'
 import JobFilter from '../components/JobFilter'
@@ -47,7 +48,9 @@ function JobsPage() {
       .catch(() => setError('Backend nicht erreichbar'))
   }, [])
 
-  const visibleJobs = jobs.filter((job) => matchesFilter(job, filter))
+  const visibleJobs = sortByStatus(
+    jobs.filter((job) => matchesFilter(job, filter)),
+  )
   const selectedJob = jobs.find((job) => job.id === selectedId)
 
   function storeJob(saved: Job) {
