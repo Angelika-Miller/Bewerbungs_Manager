@@ -5,9 +5,9 @@ from zipfile import BadZipFile
 from openpyxl import load_workbook
 from pydantic import BaseModel
 
-from export import STATUS_LABELS
-from models import JobCreate, Status
+from core.models import JobCreate, Status
 from repositories.base import JobRepository
+from services.excel_export import STATUS_LABELS
 
 HEADER_ALIASES = {
     "company": {"firma", "unternehmen", "arbeitgeber"},

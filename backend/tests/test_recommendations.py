@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from recommendations import folder_name
+from services.recommendations import folder_name
 from tests.pdf_factory import make_pdf
 
 EXAMPLE = {

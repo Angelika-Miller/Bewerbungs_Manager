@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { deleteJob, updateStatus } from './api'
-import { STATUS_LABELS, STATUSES } from './status'
+import { deleteJob, updateStatus } from '../api/client'
+import { STATUS_LABELS, STATUSES } from '../lib/status'
 import StatusBadge from './StatusBadge'
-import type { Job, Status } from './types'
+import type { Job, Status } from '../api/types'
 
 const EMPTY = 'Keine Angabe'
 

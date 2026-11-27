@@ -5,7 +5,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from models import Job, Status
+from core.models import Job, Status
 
 STATUS_LABELS = {
     Status.OPEN: "Offen",

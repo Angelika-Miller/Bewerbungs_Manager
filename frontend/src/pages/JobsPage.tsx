@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { downloadJobsExcel, getJobs, importJobsExcel } from './api'
-import { EMPTY_FILTER, matchesFilter } from './filter'
-import type { JobFilterValues } from './filter'
-import JobDetail from './JobDetail'
-import JobFilter from './JobFilter'
-import JobFormDialog from './JobFormDialog'
-import StatusBadge from './StatusBadge'
-import type { Job } from './types'
+import { downloadJobsExcel, getJobs, importJobsExcel } from '../api/client'
+import { EMPTY_FILTER, matchesFilter } from '../lib/filter'
+import type { JobFilterValues } from '../lib/filter'
+import JobDetail from '../components/JobDetail'
+import JobFilter from '../components/JobFilter'
+import JobFormDialog from '../components/JobFormDialog'
+import StatusBadge from '../components/StatusBadge'
+import type { Job } from '../api/types'
 
 function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([])

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, SubmitEvent } from 'react'
-import { createJob, updateJob } from './api'
-import { STATUS_LABELS, STATUSES } from './status'
-import type { Job, JobCreate, Status } from './types'
+import { createJob, updateJob } from '../api/client'
+import { STATUS_LABELS, STATUSES } from '../lib/status'
+import type { Job, JobCreate, Status } from '../api/types'
 
 const DEFAULT_JOB_FIELDS = [
   'Softwareentwicklung',

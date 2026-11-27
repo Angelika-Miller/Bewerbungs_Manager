@@ -7,8 +7,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from config import AppConfig
-from models import JobCreate, Status
+from core.config import AppConfig
+from core.models import JobCreate, Status
 
 FOLDER_NAME = "Claude_Empfehlungen"
 RECOMMENDATIONS_FILE = "claude-empfehlungen.json"

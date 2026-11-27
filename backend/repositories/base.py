@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from models import Job, JobCreate, Status
+from core.models import Job, JobCreate, Status
 
 
 class JobRepository(ABC):

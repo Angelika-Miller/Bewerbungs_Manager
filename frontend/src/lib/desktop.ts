@@ -1,4 +1,4 @@
-import type { Theme } from './useTheme'
+import type { Theme } from '../hooks/useTheme'
 
 export interface DesktopApi {
   chooseFolder: () => Promise<string | null>

@@ -4,7 +4,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-import jobs_api
+import services.job_search as job_search
 
 
 class FakeResponse:
@@ -56,7 +56,7 @@ def test_search_maps_fields(
         calls.append((url, params, headers))
         return FakeResponse(200, SEARCH)
 
-    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    monkeypatch.setattr(job_search.requests, "get", fake_get)
     result = client.get("/jobsearch", params={"was": "C#", "wo": "Berlin"}).json()
 
     assert calls[0][1]["was"] == "C#"
@@ -77,7 +77,7 @@ def test_search_reads_v6_response(
         urls.append(url)
         return FakeResponse(200, SEARCH_V6)
 
-    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    monkeypatch.setattr(job_search.requests, "get", fake_get)
     offer = client.get("/jobsearch", params={"was": "Junior"}).json()["offers"][0]
 
     assert urls[0].endswith("/pc/v6/jobs")
@@ -93,7 +93,7 @@ def test_forbidden_gives_clear_message(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        jobs_api.requests, "get", lambda *args, **kwargs: FakeResponse(403, {})
+        job_search.requests, "get", lambda *args, **kwargs: FakeResponse(403, {})
     )
     response = client.get("/jobsearch", params={"was": "x"})
     assert response.status_code == 502
@@ -117,7 +117,7 @@ def test_details_fall_back_to_v3(
             },
         )
 
-    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    monkeypatch.setattr(job_search.requests, "get", fake_get)
     details = client.get("/jobsearch/10001-1002716922-S").json()
     assert details["description"] == "Wir suchen dich."
     assert details["working_hours"] == "Vollzeit, Homeoffice"
@@ -129,7 +129,7 @@ def test_unreachable_api_returns_502(
     def fake_get(*args, **kwargs):
         raise requests.ConnectionError("offline")
 
-    monkeypatch.setattr(jobs_api.requests, "get", fake_get)
+    monkeypatch.setattr(job_search.requests, "get", fake_get)
     response = client.get("/jobsearch", params={"was": "x"})
     assert response.status_code == 502
     assert "nicht erreichbar" in response.json()["detail"]

@@ -1,4 +1,4 @@
-import type { Job, Status } from './types'
+import type { Job, Status } from '../api/types'
 
 export interface JobFilterValues {
   status: Status | 'all'

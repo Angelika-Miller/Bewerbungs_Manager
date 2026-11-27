@@ -1,6 +1,6 @@
-import type { JobFilterValues } from './filter'
-import { STATUS_LABELS, STATUSES } from './status'
-import type { Status } from './types'
+import type { JobFilterValues } from '../lib/filter'
+import { STATUS_LABELS, STATUSES } from '../lib/status'
+import type { Status } from '../api/types'
 
 interface JobFilterProps {
   value: JobFilterValues

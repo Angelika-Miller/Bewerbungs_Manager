@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
-import logo from './assets/logo.png'
-import { desktop } from './desktop'
+import logo from '../assets/logo.png'
+import { desktop } from '../lib/desktop'
 import Icon from './Icon'
-import { ICONS } from './icons'
-import type { Theme } from './useTheme'
+import { ICONS } from '../lib/icons'
+import type { Theme } from '../hooks/useTheme'
 
 const LINKS = [
   { to: '/', label: 'Bewerbungen', icon: ICONS.applications },

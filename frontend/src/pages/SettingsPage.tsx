@@ -1,6 +1,6 @@
-import RecommendationsFolderForm from './RecommendationsFolderForm'
+import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
 import SetupPage from './SetupPage'
-import type { ConfigStatus } from './types'
+import type { ConfigStatus } from '../api/types'
 
 interface SettingsPageProps {
   config: ConfigStatus

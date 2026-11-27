@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from models import Job, JobCreate, Status
+from core.models import Job, JobCreate, Status
 from repositories.base import JobRepository
 
 

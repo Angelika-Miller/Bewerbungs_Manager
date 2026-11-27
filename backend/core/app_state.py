@@ -2,7 +2,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from config import AppConfig, StorageType, data_dir
+from core.config import AppConfig, StorageType, data_dir
 from repositories.base import JobRepository
 from repositories.json_repo import JsonRepository
 from repositories.sqlite_repo import SqliteRepository

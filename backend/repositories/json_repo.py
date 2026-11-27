@@ -3,7 +3,7 @@ import os
 import threading
 from pathlib import Path
 
-from models import Job, JobCreate, Status
+from core.models import Job, JobCreate, Status
 from repositories.base import JobRepository
 
 

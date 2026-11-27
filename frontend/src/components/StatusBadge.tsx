@@ -1,5 +1,5 @@
-import { STATUS_ICONS, STATUS_LABELS } from './status'
-import type { Status } from './types'
+import { STATUS_ICONS, STATUS_LABELS } from '../lib/status'
+import type { Status } from '../api/types'
 import './StatusBadge.css'
 
 interface StatusBadgeProps {

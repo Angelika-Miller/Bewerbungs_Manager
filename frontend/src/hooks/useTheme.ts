@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { desktop } from './desktop'
+import { desktop } from '../lib/desktop'
 
 export type Theme = 'light' | 'dark'
 

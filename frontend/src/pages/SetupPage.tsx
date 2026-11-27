@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { saveConfig } from './api'
-import type { ConfigStatus, StorageType } from './types'
+import { saveConfig } from '../api/client'
+import type { ConfigStatus, StorageType } from '../api/types'
 
 const OPTIONS: { value: StorageType; label: string; hint: string }[] = [
   {

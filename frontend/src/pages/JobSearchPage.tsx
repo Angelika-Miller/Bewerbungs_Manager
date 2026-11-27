@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { createJob, getJobOfferDetails, searchJobOffers } from './api'
-import type { JobOffer, JobSearchResult } from './types'
+import { createJob, getJobOfferDetails, searchJobOffers } from '../api/client'
+import type { JobOffer, JobSearchResult } from '../api/types'
 
 const PAGE_SIZE = 25
 const MAX_RESULTS = 10000

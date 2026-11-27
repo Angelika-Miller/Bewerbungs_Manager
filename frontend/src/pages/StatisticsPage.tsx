@@ -11,12 +11,12 @@ import {
   YAxis,
 } from 'recharts'
 import type { BarShapeProps } from 'recharts'
-import { getJobs } from './api'
-import { CHART_THEMES } from './chartTheme'
-import { downloadSvgAsPng } from './exportPng'
-import { STATUS_ICONS, STATUS_LABELS, STATUSES } from './status'
-import type { Job } from './types'
-import type { Theme } from './useTheme'
+import { getJobs } from '../api/client'
+import { CHART_THEMES } from '../lib/chartTheme'
+import { downloadSvgAsPng } from '../lib/exportPng'
+import { STATUS_ICONS, STATUS_LABELS, STATUSES } from '../lib/status'
+import type { Job } from '../api/types'
+import type { Theme } from '../hooks/useTheme'
 
 interface StatisticsPageProps {
   theme: Theme

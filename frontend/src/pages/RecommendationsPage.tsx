@@ -7,14 +7,14 @@ import {
   getRecommendations,
   recommendationDocumentUrl,
   restoreRecommendation,
-} from './api'
-import { desktop } from './desktop'
-import RecommendationsFolderForm from './RecommendationsFolderForm'
+} from '../api/client'
+import { desktop } from '../lib/desktop'
+import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
 import type {
   RecommendationDocument,
   RecommendationItem,
   RecommendationList,
-} from './types'
+} from '../api/types'
 
 const DOCUMENT_LABELS: Record<RecommendationDocument['kind'], string> = {
   cv: 'Lebenslauf',
