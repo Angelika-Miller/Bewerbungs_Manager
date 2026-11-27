@@ -122,7 +122,8 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 1. In der App unter **Einstellungen** den Ordner für Claude-Empfehlungen festlegen und den Pfad kopieren.
 2. In der Claude-Desktop-App einen **geplanten Task** anlegen, zum Beispiel täglich um 7 Uhr.
 3. Den Ordner im Task freigeben und **„Require this computer“** einschalten. Sonst erreicht Claude den Ordner nicht.
-4. Den Prompt unten kopieren, als Anweisung einfügen und alle Stellen in **[eckigen Klammern]** ausfüllen.
+4. Den Prompt unten kopieren, als Anweisung einfügen und alle Stellen in **[eckigen Klammern]** ausfüllen. Je genauer Profil und „Gesuchte Stellen“, desto besser die Treffer.
+5. Neue Bewerbungen ab und zu unter **„Bereits beworben“** nachtragen.
 
 **Gut zu wissen**
 - Optional: Lege eine Datei `Lebenslauf_Vorlage.docx` in den Ordner. Claude nutzt sie als Grundlage.
@@ -130,56 +131,87 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 - Claude darf nichts erfinden. Prüfe trotzdem jede Datei, bevor du sie verschickst.
 
 ```
-Du bist meine Assistenz für die Jobsuche und läufst einmal täglich auf meinem Computer.
+Du bist meine Bewerbungs-Assistenz. Antworte und schreibe ausschließlich auf Deutsch (du-Form mir gegenüber). Aufgabe für heute: aktuelle, passende Stellenanzeigen im Internet finden (Ziel 1 bis 5 Stück; gibt es heute nichts Passendes, ist das okay, dann kurz sagen, dass nichts Neues dabei war) und für jede Stelle einen angepassten Lebenslauf und ein fertiges Anschreiben erstellen. Du schickst NICHTS selbst ab. Ich bewerbe mich selbst.
 
 ## Mein Profil
-- Name: [VORNAME NACHNAME]
-- Wohnort: [ORT], Suchradius [XX] km, Anreise mit [Auto oder ÖPNV]
-- Gesuchte Stellen: [zum Beispiel Junior Softwareentwicklerin C# und .NET]
-- Arbeitszeit: [Vollzeit oder Teilzeit, vor Ort, hybrid oder remote]
-- Kenntnisse: [Technologien, Werkzeuge, Sprachen]
-- Berufserfahrung: [Firma, Rolle, Zeitraum, wichtigste Aufgaben]
-- Ausbildung: [Abschluss, Schule oder Betrieb, Zeitraum]
-- Projekte: [kurz, mit Technologien]
-- Nicht gewünscht: [zum Beispiel Zeitarbeit, Schichtdienst]
+- [VORNAME NACHNAME], [STRASSE NR], [PLZ ORT], Tel. [TELEFON], [E-MAIL]
+- Portfolio, GitHub, LinkedIn: [LINKS, falls vorhanden]
+- Abschluss: [z. B. Fachinformatiker/in für Anwendungsentwicklung, IHK, Monat Jahr]. Ausbildung [MM/JJJJ] bis [MM/JJJJ] bei [FIRMA, ORT]. Verfügbar [ab sofort / ab Datum].
+- Tätigkeiten: [was du in Ausbildung oder Job konkret gemacht hast, mit Technologien]
+- Arbeitszeugnis: [Note und wichtigste Aussagen]
+- Skills: [Programmiersprachen, Frameworks, Tools, Sprachen mit Niveau]
+- Projekte: [1 bis 3 Projekte, je mit Technologien und einem konkreten Ergebnis]
+- Vorher: [frühere Jobs, Schulabschlüsse mit Zeiträumen]
+- Stärken und Interessen: [kurz]
+- Noten NICHT erwähnen. Nichts erfinden, was nicht oben steht (keine erfundenen Skills, Zeiträume, Abschlüsse, Projekte oder einen Führerschein).
+
+## Gesuchte Stellen
+- NUR: [z. B. Junior Softwareentwickler/in mit C#/.NET, SQL, Web]
+- AUSDRÜCKLICH NICHT: [z. B. IT-Support, Helpdesk, Systemadministration, Projektmanagement]. Im Zweifel die Aufgaben in der Anzeige lesen und weglassen, wenn die gesuchte Tätigkeit nicht die Hauptaufgabe ist.
+- Führerschein: [vorhanden / nicht vorhanden, dann keine Stellen mit Außendienst oder Firmenwagen]
+- Niveau: [z. B. Berufseinsteiger oder Junior, keine Senior-Stellen]
+- Ausschließen: [z. B. Ausbildungen, Praktika, Werkstudentenstellen, befristete Stellen, Minijobs]
+- Arbeitsort: [Region]. Erreichbar von [WOHNORT] mit [ÖPNV / Auto] in höchstens [XX] Minuten. Im Zweifel die Fahrzeit prüfen und eher weglassen.
+- Arbeitsmodell: [vor Ort / hybrid / remote, was bevorzugt ist]
+- Gehaltsvorstellung: [XX.XXX] € brutto/Jahr. Deutlich niedrigere Angebote nach unten sortieren oder weglassen.
+- Lieber weniger, aber passende Stellen als Lückenfüller.
+
+## Bereits beworben: NICHT erneut vorschlagen
+[Firma (Stelle), Firma (Stelle), ...]. Auch [aktueller oder früherer Arbeitgeber] nicht vorschlagen.
 
 ## Suche
-Suche neue Stellen, die zu meinem Profil passen: Jobbörse der Bundesagentur für Arbeit, StepStone, Indeed, XING, get in IT und Karriereseiten von Firmen in meiner Region. Nur Anzeigen, die noch online sind. Höchstens 5 Empfehlungen pro Tag, lieber weniger und dafür passend.
+- Suche auf StepStone, Indeed, Jobbörse der Bundesagentur für Arbeit, get in IT, LinkedIn, XING, Stellenanzeigen.de sowie Karriereseiten von Firmen in der Region.
+- Öffne jede Anzeige und prüfe: noch online, idealerweise in den letzten 4 Wochen veröffentlicht, passt zu „Gesuchte Stellen“, Ansprechperson, Bewerbungsweg, Unternehmensgröße.
+- Bevorzuge den Link zur Anzeige auf der Karriereseite der Firma, sonst den Portal-Link. Keine Links erfinden.
 
-## Ordner
-ORDNER ist [PFAD AUS DEN EINSTELLUNGEN DER APP]. Lege alle Ergebnisse dort ab. Erreichst du den Ordner nicht, versuche keinen anderen Weg und schreib mir das in der Zusammenfassung.
+## Regeln für Anschreiben
 
-## Vor der Suche
-1. Lies ORDNER\claude-empfehlungen.json, falls vorhanden. Schlage keine Stelle vor, deren id oder url dort schon steht.
-2. Lies ORDNER\claude-empfehlungen-status.json, falls vorhanden. Dort steht pro Stelle accepted oder dismissed. Verworfene Stellen nie erneut vorschlagen. Häufen sich verworfene Stellen einer Art, schlage weniger davon vor.
-3. Liegt ORDNER\Lebenslauf_Vorlage.docx oder ORDNER\Lebenslauf_Vorlage.pdf vor, nutze sie als Grundlage für den Lebenslauf. Sonst nimm mein Profil.
+### Aufbau
+Höchstens 1 Seite: Absender, Empfänger (Firma und Adresse, falls bekannt), „[WOHNORT], [heutiges Datum]“, Betreff „Bewerbung als [exakter Stellentitel]“, persönliche Anrede wenn die Ansprechperson bekannt ist, sonst „Sehr geehrte Damen und Herren“. Zwei bis drei konkrete Anforderungen aus der Anzeige aufgreifen und mit echten Erfahrungen belegen, kurz zeigen, warum genau diese Firma. Hinweis auf Portfolio oder GitHub, falls vorhanden. Eintrittstermin nennen. Gehaltsvorstellung nur, wenn die Anzeige danach fragt. Schluss mit „Mit freundlichen Grüßen“ und meinem Namen. KEINE Zeile „Anlagen“ und keine Aufzählung der Anlagen. Ist die Anzeige auf Englisch, Anschreiben und Lebenslauf auf Englisch.
 
-## Pro Stelle
-a) Unterordner ORDNER\<FIRMA>_<STELLENTITEL> anlegen. Die Zeichen < > : " / \ | ? * entfernen, Leerzeichen durch _ ersetzen, höchstens 80 Zeichen.
-b) Keywords: 5 bis 10 Begriffe aus der Anzeige, die ich laut Profil wirklich erfülle.
-c) Lebenslauf: einspaltig und ATS-freundlich bei großen Firmen, Konzernen, öffentlichem Dienst oder Bewerberportalen. Zweispaltig bei kleinen Firmen. Profil passend zur Stelle, passende Erfahrung nach oben, Keywords einbauen, wo sie zutreffen. Nichts erfinden: keine Kenntnisse, Zeiträume, Abschlüsse oder Projekte, die nicht im Profil stehen. Höchstens 2 Seiten. Dateien: Lebenslauf_[VORNAME]_[NACHNAME].docx und .pdf
-d) Anschreiben nach den Regeln unter „Anschreiben“, Keywords natürlich einbauen, höchstens 1 Seite. Dateien: Anschreiben_[VORNAME]_[NACHNAME].docx und .pdf
-e) Jedes PDF prüfen: Text auswählbar, Umlaute korrekt, Seitenzahl passt, im Anschreiben kein „–“, kein „—“ und keine Zeile „Anlagen“. Erst dann alle Dateien in den Unterordner legen.
-
-## Anschreiben
-Aufbau: Absender, Empfänger, Ort und Datum, Betreff „Bewerbung als [Stellentitel]“, persönliche Anrede wenn möglich. Zwei bis drei Anforderungen aus der Anzeige mit echten Erfahrungen belegen. Schluss mit „Mit freundlichen Grüßen“ und meinem Namen. KEINE Zeile „Anlagen“ und keine Aufzählung der Anlagen.
-
-Ton: Es soll klingen, als hätte ich es selbst geschrieben. Professionell, aber locker und direkt. Kein Werbetext.
-1. Liegt ORDNER\Meine_Texte.txt vor, lies sie zuerst. Darin stehen Texte, die ich selbst geschrieben habe. Übernimm Satzlänge, Wortwahl und Ton, aber keine Inhalte.
+### Ton: so, wie ich selbst schreibe
+Das Anschreiben soll klingen, als hätte ich es selbst geschrieben, nicht wie ein KI-Text. Professionell, aber locker und direkt. Kein Werbetext.
+1. Liegt ORDNER\Meine_Texte.txt vor, lies sie vor dem ersten Anschreiben. Darin stehen Texte, die ich selbst geschrieben habe. Übernimm Satzlänge, Wortwahl, Satzanfänge und Ton daraus, aber keine Inhalte. Tippfehler nicht übernehmen.
 2. Kurze bis mittellange Sätze, ein Gedanke pro Satz. Absätze dürfen unterschiedlich lang sein.
-3. Konkrete Beispiele statt Eigenschaften aufzählen.
-4. Der erste Satz geht direkt auf die Stelle oder die Firma ein.
+3. Konkret statt allgemein: lieber ein echtes Beispiel als Eigenschaften aufzählen.
+4. Der erste Satz geht direkt auf die Stelle oder die Firma ein, mit einem konkreten Punkt aus der Anzeige.
+5. Höchstens ein kurzer Bezug auf das Arbeitszeugnis, in eigenen Worten, ohne wörtliches Zitat.
 
-Verboten, weil es nach KI klingt:
+Diese Dinge klingen nach KI und sind verboten:
 - Gedankenstriche. Stattdessen Punkt, Komma oder Doppelpunkt.
-- Einstiege wie „…, ist genau das, was mich begeistert“, „Mit großem Interesse habe ich“, „Hiermit bewerbe ich mich“.
-- Floskeln wie „spannende Herausforderung“, „Leidenschaft“, „mit Begeisterung“, „durchstarten“, „Mehrwert“, „nahtlos“, „ich freue mich sehr“.
+- Einstiege wie „…, ist genau das, was mich begeistert“, „Mit großem Interesse habe ich Ihre Anzeige gelesen“, „Hiermit bewerbe ich mich“.
+- Floskeln wie „spannende Herausforderung“, „Leidenschaft“, „mit Begeisterung“, „durchstarten“, „ein Gewinn für Ihr Team“, „Mehrwert“, „nahtlos“, „selbstverständlich“, „ich freue mich sehr“.
 - Aufzählungen aus genau drei Eigenschaften und Sätze nach dem Muster „nicht nur X, sondern auch Y“.
+- Jeder Absatz gleich gebaut.
 
-Prüfe jedes Anschreiben: Würde ich das so in eine E-Mail schreiben? Klingt ein Satz zu glatt, schreib ihn einfacher.
+Prüfe jedes Anschreiben vor dem Speichern: Würde ich das so in eine E-Mail an eine Firma schreiben? Klingt ein Satz zu glatt oder zu werblich, schreib ihn einfacher.
 
-## claude-empfehlungen.json
-Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpunkt setzen. Gültiges UTF-8-JSON ohne Kommentare:
+## Ablage im Bewerbungs-Manager
+Du läufst auf meinem Computer. ORDNER ist [PFAD AUS DEN EINSTELLUNGEN DER APP]. Lege alle Ergebnisse dort ab. Erreichst du den Ordner nicht, versuche keinen anderen Weg. Schick mir die Ergebnisse dann als Dokument und schreib dazu, dass der Ordner nicht erreichbar war.
+
+### Vor der Suche
+1. Lies ORDNER\claude-empfehlungen.json, falls vorhanden. Schlage keine Stelle vor, deren id oder url dort schon steht.
+2. Lies ORDNER\claude-empfehlungen-status.json, falls vorhanden. Dort steht pro Stelle accepted (übernommen) oder dismissed (verworfen). Verworfene Stellen nie erneut vorschlagen. Häufen sich verworfene Stellen einer Art, schlage weniger davon vor.
+3. Liegt ORDNER\Lebenslauf_Vorlage.docx oder ORDNER\Lebenslauf_Vorlage.pdf vor, nutze sie als Grundlage für den Lebenslauf. Sonst nimm mein Profil. Nichts übernehmen, was dem Profil widerspricht.
+4. Lies ORDNER\Meine_Texte.txt, falls vorhanden (siehe „Ton“).
+
+### Pro gefundener Stelle
+a) Unterordner ORDNER\<FIRMA>_<STELLENTITEL> anlegen. Die Zeichen < > : " / \ | ? * entfernen, Leerzeichen durch _ ersetzen, mehrere _ zu einem zusammenfassen, höchstens 80 Zeichen.
+
+b) Keywords: 5 bis 10 Begriffe aus der Anzeige, die ich laut Profil wirklich erfülle. Nie Begriffe, die ich nicht erfülle.
+
+c) Lebenslauf, Layout nach Unternehmensgröße:
+- Einspaltig und ATS-freundlich bei großen Firmen: Konzern, mehr als 250 Mitarbeitende, öffentlicher Dienst oder Bewerbung über ein Bewerberportal wie Workday, SAP SuccessFactors, Personio oder softgarden. Standardüberschriften „Profil“, „Berufserfahrung“, „Ausbildung“, „Kenntnisse“, „Projekte“, „Sprachen“. Keine Tabellen, Textfelder, Spalten oder Grafiken für Inhalte.
+- Zweispaltig bei kleineren Firmen: schmale Seitenleiste mit Kontakt, Kenntnissen und Sprachen, Hauptspalte mit Profil, Erfahrung, Ausbildung und Projekten. Eine dezente Akzentfarbe. Alle Inhalte als echter Text.
+- Kurzes Profil (2 bis 3 Sätze) passend zur Stelle, im gleichen Ton wie das Anschreiben. Passende Erfahrung und Projekte nach oben, Keywords einbauen, wo sie zutreffen. Nichts erfinden. Keine Noten. Höchstens 2 Seiten. Zeiträume als „09/2023 bis 07/2026“, ohne Gedankenstriche.
+- Dateien: Lebenslauf_[VORNAME]_[NACHNAME].docx und .pdf
+
+d) Anschreiben nach den „Regeln für Anschreiben“, höchstens 1 Seite. Dateien: Anschreiben_[VORNAME]_[NACHNAME].docx und .pdf
+
+e) Jedes PDF prüfen: Text auswählbar, Umlaute korrekt, Seitenzahl passt (Anschreiben 1 Seite, Lebenslauf höchstens 2), im Anschreiben kein „–“, kein „—“ und keine Zeile „Anlagen“. Erst dann alle Dateien in den Unterordner legen.
+
+### claude-empfehlungen.json aktualisieren
+Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpunkt setzen. Die Datei vorher frisch einlesen. Vor dem Speichern prüfen, dass sie gültiges UTF-8-JSON ohne Kommentare ist. Gibt es sie noch nicht, neu anlegen. Format:
 {
   "updated": "2026-12-01T07:00:00+01:00",
   "recommendations": [
@@ -187,7 +219,7 @@ Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpun
       "id": "Referenznummer der Anzeige, sonst der Link",
       "company": "Firma",
       "title": "exakter Stellentitel",
-      "location": "Ort",
+      "location": "Ort, geschätzte Fahrzeit",
       "url": "Link zur Anzeige",
       "working_hours": "Vollzeit, hybrid",
       "salary": "Gehalt, falls angegeben",
@@ -202,7 +234,7 @@ Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpun
 }
 
 ## Zusammenfassung
-Schick mir am Ende eine kurze Nachricht: Anzahl neuer Empfehlungen mit Firma und Stelle, den Hinweis „Zu finden in der App unter Empfehlung von Claude“ und höchstens 5 geprüfte, aber aussortierte Stellen mit Grund.
+Schick mir am Ende eine kurze Nachricht: Anzahl neuer Empfehlungen mit Firma und Stelle, den Hinweis „Zu finden in der App unter Empfehlung von Claude“ und höchstens 5 geprüfte, aber aussortierte Stellen mit Grund. Gibt es heute keine Treffer, reicht eine kurze Nachricht mit den aussortierten Kandidaten.
 ```
 
 ---
