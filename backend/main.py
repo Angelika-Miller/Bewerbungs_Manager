@@ -22,6 +22,15 @@ from jobs_api import (
     search_jobs,
 )
 from models import Job, JobCreate, Status, StatusUpdate
+from recommendations import (
+    Decision,
+    RecommendationFileError,
+    RecommendationList,
+    find_recommendation,
+    load_recommendations,
+    set_decision,
+    to_job,
+)
 from repositories.base import JobRepository
 
 Repository = Annotated[JobRepository, Depends(get_repository)]
@@ -65,6 +74,9 @@ def get_config() -> ConfigStatus:
 
 @app.put("/config")
 def update_config(config: AppConfig) -> ConfigStatus:
+    previous = load_config()
+    if config.recommendations_file is None and previous is not None:
+        config.recommendations_file = previous.recommendations_file
     try:
         location = storage_location(config)
         is_new_file = (
@@ -106,6 +118,36 @@ def import_excel(
         return import_jobs(data, repository, default_status)
     except InvalidExcelError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@app.get("/recommendations")
+def get_recommendations() -> RecommendationList:
+    try:
+        return load_recommendations()
+    except RecommendationFileError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/recommendations/accept", status_code=201)
+def accept_recommendation(key: str, repository: Repository) -> Job:
+    recommendation = find_recommendation(key)
+    if recommendation is None:
+        raise HTTPException(status_code=404, detail="Empfehlung nicht gefunden")
+    job = repository.add_job(to_job(recommendation))
+    set_decision(key, Decision.ACCEPTED)
+    return job
+
+
+@app.post("/recommendations/dismiss", status_code=204)
+def dismiss_recommendation(key: str) -> None:
+    if find_recommendation(key) is None:
+        raise HTTPException(status_code=404, detail="Empfehlung nicht gefunden")
+    set_decision(key, Decision.DISMISSED)
+
+
+@app.post("/recommendations/restore", status_code=204)
+def restore_recommendation(key: str) -> None:
+    set_decision(key, None)
 
 
 @app.get("/jobs")

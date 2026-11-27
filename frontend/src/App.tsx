@@ -4,6 +4,7 @@ import { getConfig } from './api'
 import AtsPage from './AtsPage'
 import JobSearchPage from './JobSearchPage'
 import JobsPage from './JobsPage'
+import RecommendationsPage from './RecommendationsPage'
 import SetupPage from './SetupPage'
 import Sidebar from './Sidebar'
 import StatisticsPage from './StatisticsPage'
@@ -71,6 +72,7 @@ function App() {
           <Route path="/" element={<JobsPage key={location.key} />} />
           <Route path="/statistik" element={<StatisticsPage theme={theme} />} />
           <Route path="/stellensuche" element={<JobSearchPage />} />
+          <Route path="/empfehlungen" element={<RecommendationsPage />} />
           <Route path="/ats" element={<AtsPage />} />
           <Route
             path="/einstellungen"

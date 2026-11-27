@@ -7,6 +7,11 @@ import type { Theme } from './useTheme'
 const LINKS = [
   { to: '/', label: 'Bewerbungen', icon: ICONS.applications },
   { to: '/stellensuche', label: 'Stellensuche', icon: ICONS.jobSearch },
+  {
+    to: '/empfehlungen',
+    label: 'Empfehlung von Claude',
+    icon: ICONS.sparkle,
+  },
   { to: '/statistik', label: 'Statistik', icon: ICONS.statistics },
   { to: '/ats', label: 'ATS-Prüfung', icon: ICONS.ats },
   { to: '/einstellungen', label: 'Einstellungen', icon: ICONS.settings },
@@ -26,6 +31,7 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
     <nav className={collapsed ? 'sidebar collapsed' : 'sidebar'}>
       <button
         type="button"
+        className="sidebar-toggle"
         onClick={() => setCollapsed((current) => !current)}
         aria-expanded={!collapsed}
         aria-label={collapsed ? 'Menü ausklappen' : 'Menü einklappen'}
@@ -43,7 +49,7 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
           title={link.label}
         >
           <Icon src={link.icon} />
-          {!collapsed && <span>{link.label}</span>}
+          {!collapsed && <span className="sidebar-label">{link.label}</span>}
         </NavLink>
       ))}
 
@@ -55,7 +61,7 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
         title={`Wechseln zu ${otherThemeLabel}`}
       >
         <Icon src={theme === 'dark' ? ICONS.moon : ICONS.sun} />
-        {!collapsed && <span>{themeLabel}</span>}
+        {!collapsed && <span className="sidebar-label">{themeLabel}</span>}
       </button>
     </nav>
   )

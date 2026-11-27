@@ -8,7 +8,11 @@ function Icon({ src, size = 20 }: IconProps) {
     <span
       className="icon"
       aria-hidden="true"
-      style={{ width: size, height: size, maskImage: `url(${src})` }}
+      style={{
+        width: size,
+        height: size,
+        maskImage: `url(${JSON.stringify(src)})`,
+      }}
     />
   )
 }

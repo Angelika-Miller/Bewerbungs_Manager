@@ -7,6 +7,7 @@ import type {
   JobCreate,
   JobOfferDetails,
   JobSearchResult,
+  RecommendationList,
   Status,
 } from './types'
 
@@ -111,4 +112,25 @@ export function importJobsExcel(file: File): Promise<ImportResult> {
   const body = new FormData()
   body.append('file', file)
   return request('/import/jobs.xlsx', { method: 'POST', body })
+}
+
+export function getRecommendations(): Promise<RecommendationList> {
+  return request('/recommendations')
+}
+
+function recommendationAction<T>(action: string, key: string): Promise<T> {
+  const params = new URLSearchParams({ key })
+  return request(`/recommendations/${action}?${params}`, { method: 'POST' })
+}
+
+export function acceptRecommendation(key: string): Promise<Job> {
+  return recommendationAction('accept', key)
+}
+
+export function dismissRecommendation(key: string): Promise<void> {
+  return recommendationAction('dismiss', key)
+}
+
+export function restoreRecommendation(key: string): Promise<void> {
+  return recommendationAction('restore', key)
 }

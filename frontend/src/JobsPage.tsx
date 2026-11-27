@@ -85,7 +85,7 @@ function JobsPage() {
   }
 
   return (
-    <>
+    <div className={selectedJob ? undefined : 'page-fill'}>
       <div className="page-header">
         <h1>Bewerbungen</h1>
         {!selectedJob && (
@@ -158,36 +158,38 @@ function JobsPage() {
               </p>
             </section>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Firma</th>
-                  <th>Jobrichtung</th>
-                  <th>Standort</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleJobs.map((job) => (
-                  <tr key={job.id}>
-                    <td>
-                      <button
-                        type="button"
-                        className="link-button"
-                        onClick={() => setSelectedId(job.id)}
-                      >
-                        {job.company}
-                      </button>
-                    </td>
-                    <td>{job.job_field}</td>
-                    <td>{job.location}</td>
-                    <td>
-                      <StatusBadge status={job.status} />
-                    </td>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Firma</th>
+                    <th>Jobrichtung</th>
+                    <th className="optional-column">Standort</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {visibleJobs.map((job) => (
+                    <tr key={job.id}>
+                      <td>
+                        <button
+                          type="button"
+                          className="link-button"
+                          onClick={() => setSelectedId(job.id)}
+                        >
+                          {job.company}
+                        </button>
+                      </td>
+                      <td>{job.job_field}</td>
+                      <td className="optional-column">{job.location}</td>
+                      <td>
+                        <StatusBadge status={job.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}
@@ -200,7 +202,7 @@ function JobsPage() {
           onSaved={handleSaved}
         />
       )}
-    </>
+    </div>
   )
 }
 

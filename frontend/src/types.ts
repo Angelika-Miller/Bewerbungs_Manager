@@ -87,3 +87,31 @@ export interface ImportResult {
   duplicates: number
   empty_rows: number
 }
+
+export interface Recommendation {
+  id: string | null
+  company: string
+  title: string | null
+  location: string | null
+  url: string | null
+  working_hours: string | null
+  salary: string | null
+  reason: string | null
+  description: string | null
+  source: string | null
+  found_at: string | null
+}
+
+export interface RecommendationItem {
+  key: string
+  decision: 'accepted' | 'dismissed' | null
+  recommendation: Recommendation
+}
+
+export interface RecommendationList {
+  file: string
+  file_exists: boolean
+  updated: string | null
+  invalid_entries: number
+  items: RecommendationItem[]
+}

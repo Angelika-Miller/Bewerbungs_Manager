@@ -19,6 +19,7 @@ class SqlServerSettings(BaseModel):
 class AppConfig(BaseModel):
     storage: StorageType
     sqlserver: SqlServerSettings | None = None
+    recommendations_file: str | None = None
 
 
 class ConfigStatus(BaseModel):

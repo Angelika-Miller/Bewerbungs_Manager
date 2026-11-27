@@ -106,3 +106,34 @@ Das Skript baut die Oberfläche, verpackt das Backend mit PyInstaller und erzeug
 ## SQL Server
 
 Nötig sind SQL Server (auch Express oder LocalDB), der „ODBC Driver 18 for SQL Server“ und das Paket `pyodbc`. Server und Datenbank werden beim Einrichten angegeben, zum Beispiel `localhost\SQLEXPRESS` und `BewerbungsManager`. Fehlt die Datenbank, wird sie angelegt.
+
+## Empfehlungen von Claude
+
+Die Seite „Empfehlung von Claude“ liest eine JSON-Datei, die ein geplanter Claude-Task pflegt. Die App schreibt nie in diese Datei. Welche Empfehlungen übernommen oder verworfen wurden, speichert sie getrennt in `claude-empfehlungen-status.json`.
+
+Standardort: `%APPDATA%\BewerbungsManager\claude-empfehlungen.json`. Ein anderer Ort lässt sich in der `config.json` mit `"recommendations_file": "C:\\Pfad\\datei.json"` festlegen.
+
+Format:
+
+```json
+{
+  "updated": "2026-11-27T06:40:00+01:00",
+  "recommendations": [
+    {
+      "id": "eindeutige-kennung, zum Beispiel die Referenznummer",
+      "company": "Firma (Pflichtfeld)",
+      "title": "Stellentitel",
+      "location": "Ort",
+      "url": "Link zur Anzeige",
+      "working_hours": "Vollzeit, hybrid",
+      "salary": "48.000 bis 52.000 €",
+      "reason": "Warum die Stelle passt",
+      "description": "Weitere Details",
+      "source": "Stepstone",
+      "found_at": "2026-11-27"
+    }
+  ]
+}
+```
+
+Nur `company` ist Pflicht. Ohne `id` dient `url` oder Firma plus Titel als Kennung. Neue Einträge werden einfach an die Liste angehängt, bereits entschiedene bleiben entschieden.
