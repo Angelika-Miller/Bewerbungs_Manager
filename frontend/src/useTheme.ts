@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { desktop } from './desktop'
 
 export type Theme = 'light' | 'dark'
 
@@ -20,6 +21,7 @@ export function useTheme() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem(STORAGE_KEY, theme)
+    desktop?.setTheme(theme)
   }, [theme])
 
   function toggleTheme() {

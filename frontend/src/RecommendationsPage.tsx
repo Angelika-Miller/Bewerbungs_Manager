@@ -1,11 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   acceptRecommendation,
+  checkRecommendationCv,
   dismissRecommendation,
   getRecommendations,
+  recommendationDocumentUrl,
   restoreRecommendation,
 } from './api'
-import type { RecommendationItem, RecommendationList } from './types'
+import { desktop } from './desktop'
+import RecommendationsFolderForm from './RecommendationsFolderForm'
+import type {
+  RecommendationDocument,
+  RecommendationItem,
+  RecommendationList,
+} from './types'
+
+const DOCUMENT_LABELS: Record<RecommendationDocument['kind'], string> = {
+  cv: 'Lebenslauf',
+  cover_letter: 'Anschreiben',
+}
+
+interface RecommendationsPageProps {
+  onFolderSaved: () => void
+}
 
 type View = 'new' | 'dismissed'
 
@@ -17,7 +35,8 @@ function formatDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('de-DE')
 }
 
-function RecommendationsPage() {
+function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
+  const navigate = useNavigate()
   const [data, setData] = useState<RecommendationList | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -61,6 +80,51 @@ function RecommendationsPage() {
     }
   }
 
+  async function openDocument(
+    item: RecommendationItem,
+    document: RecommendationDocument,
+  ) {
+    if (desktop) {
+      const problem = await desktop.openPath(document.path)
+      if (problem) {
+        setError(problem)
+      }
+      return
+    }
+    window.open(recommendationDocumentUrl(item.key, document.name), '_blank')
+  }
+
+  async function openFolder(item: RecommendationItem) {
+    if (desktop && item.folder_path) {
+      const problem = await desktop.openPath(item.folder_path)
+      if (problem) {
+        setError(problem)
+      }
+    }
+  }
+
+  async function checkCv(
+    item: RecommendationItem,
+    document: RecommendationDocument,
+  ) {
+    setBusyKey(item.key)
+    setError(null)
+    try {
+      const result = await checkRecommendationCv(item.key, document.name)
+      navigate('/ats', { state: { result, fileName: document.name } })
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : 'ATS-Prüfung fehlgeschlagen',
+      )
+      setBusyKey(null)
+    }
+  }
+
+  function handleFolderSaved() {
+    onFolderSaved()
+    load()
+  }
+
   const items = data?.items ?? []
   const newItems = items.filter((item) => item.decision === null)
   const dismissedItems = items.filter((item) => item.decision === 'dismissed')
@@ -91,7 +155,18 @@ function RecommendationsPage() {
         </p>
       )}
 
-      {data && !data.file_exists && (
+      {data && !data.configured && (
+        <RecommendationsFolderForm current={null} onSaved={handleFolderSaved} />
+      )}
+
+      {data?.configured && (
+        <p className="folder-line">
+          Ordner: <code>{data.folder}</code>{' '}
+          <Link to="/einstellungen">ändern</Link>
+        </p>
+      )}
+
+      {data?.configured && !data.file_exists && (
         <section className="empty-state">
           <p>
             Noch keine Empfehlungen. Claude schreibt sie in die Datei
@@ -168,6 +243,60 @@ function RecommendationsPage() {
                       {meta.length > 0 && <p>{meta.join(' · ')}</p>}
                       {rec.reason && (
                         <p className="recommendation-reason">{rec.reason}</p>
+                      )}
+                      {rec.keywords.length > 0 && (
+                        <ul className="keyword-list" aria-label="Keywords">
+                          {rec.keywords.map((keyword) => (
+                            <li key={keyword}>{keyword}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {item.documents.length > 0 ? (
+                        <div className="document-row">
+                          {item.documents.map((document) => (
+                            <button
+                              key={document.name}
+                              type="button"
+                              className="secondary small"
+                              onClick={() => openDocument(item, document)}
+                              title={document.name}
+                            >
+                              {DOCUMENT_LABELS[document.kind]} (
+                              {document.extension.toUpperCase()})
+                            </button>
+                          ))}
+                          {item.documents
+                            .filter(
+                              (document) =>
+                                document.kind === 'cv' &&
+                                document.extension === 'pdf',
+                            )
+                            .map((document) => (
+                              <button
+                                key={`ats-${document.name}`}
+                                type="button"
+                                className="secondary small"
+                                onClick={() => checkCv(item, document)}
+                                disabled={busyKey === item.key}
+                              >
+                                Lebenslauf per ATS prüfen
+                              </button>
+                            ))}
+                          {desktop && item.folder_path && (
+                            <button
+                              type="button"
+                              className="secondary small"
+                              onClick={() => openFolder(item)}
+                            >
+                              Ordner öffnen
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="hint">Noch keine Unterlagen im Ordner.</p>
+                      )}
+                      {rec.cv_layout && (
+                        <p className="hint">Lebenslauf {rec.cv_layout}</p>
                       )}
                     </div>
                     <div className="recommendation-actions">

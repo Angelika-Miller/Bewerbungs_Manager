@@ -24,9 +24,11 @@ const OPTIONS: { value: StorageType; label: string; hint: string }[] = [
 interface SetupPageProps {
   current: ConfigStatus | null
   onDone: () => void
+  embedded?: boolean
 }
 
-function SetupPage({ current, onDone }: SetupPageProps) {
+function SetupPage({ current, onDone, embedded = false }: SetupPageProps) {
+  const Heading = embedded ? 'h2' : 'h1'
   const [storage, setStorage] = useState<StorageType>(
     current?.storage ?? 'sqlite',
   )
@@ -56,7 +58,7 @@ function SetupPage({ current, onDone }: SetupPageProps) {
 
   return (
     <>
-      <h1>Speicherung einrichten</h1>
+      <Heading>Speicherung einrichten</Heading>
       <p>Wähle, wo deine Bewerbungen gespeichert werden sollen.</p>
 
       <form onSubmit={handleSubmit} className="setup-form">

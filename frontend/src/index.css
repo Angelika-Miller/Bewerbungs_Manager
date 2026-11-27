@@ -17,6 +17,7 @@
   --color-divider: var(--mint-100);
   --color-focus: var(--mint-600);
   --color-danger: #b91c1c;
+  --color-titlebar: #e3f8ee;
   --color-danger-hover: #fde8e8;
 
   color-scheme: light;
@@ -38,6 +39,7 @@
   --color-divider: #25392f;
   --color-focus: var(--mint-300);
   --color-danger: #f87171;
+  --color-titlebar: #0c1611;
   --color-danger-hover: #3a2222;
 
   color-scheme: dark;
@@ -175,10 +177,63 @@ dd {
   margin: 0;
 }
 
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-shell > main {
+  overflow-y: auto;
+}
+
 .layout {
   display: flex;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
+}
+
+.titlebar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  height: 40px;
+  padding: 0 calc(100vw - env(titlebar-area-width, 100vw)) 0 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  user-select: none;
+  background-color: var(--color-titlebar);
+  border-bottom: 1px solid var(--color-divider);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.titlebar-logo {
+  width: 22px;
+  height: 22px;
+}
+
+.titlebar-title {
+  letter-spacing: 0.01em;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sidebar-brand img {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
 }
 
 .layout > main {
@@ -716,4 +771,59 @@ button.secondary:hover {
     flex-direction: row;
     flex-wrap: wrap;
   }
+}
+
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.folder-input {
+  flex: 1;
+  min-width: 260px;
+}
+
+.folder-line {
+  margin: 0 0 var(--space);
+  color: var(--color-text-muted);
+}
+
+.folder-line code,
+.document-row code {
+  word-break: break-all;
+}
+
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword-list li {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--color-on-primary);
+  background-color: var(--mint-100);
+  border-radius: 999px;
+}
+
+.document-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+button.small {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.recommendation .hint {
+  margin: 0.5rem 0 0;
 }

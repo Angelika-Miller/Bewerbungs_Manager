@@ -1,7 +1,13 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import type { ChangeEvent } from 'react'
 import { checkResume } from './api'
 import type { AtsResult, Severity } from './types'
+
+interface AtsLocationState {
+  result?: AtsResult
+  fileName?: string
+}
 
 const SEVERITY: Record<Severity, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Problem' },
@@ -10,8 +16,12 @@ const SEVERITY: Record<Severity, { icon: string; label: string }> = {
 }
 
 function AtsPage() {
-  const [fileName, setFileName] = useState<string | null>(null)
-  const [result, setResult] = useState<AtsResult | null>(null)
+  const location = useLocation()
+  const initial = (location.state ?? {}) as AtsLocationState
+  const [fileName, setFileName] = useState<string | null>(
+    initial.fileName ?? null,
+  )
+  const [result, setResult] = useState<AtsResult | null>(initial.result ?? null)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

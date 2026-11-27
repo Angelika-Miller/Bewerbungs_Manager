@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
+import logo from './assets/logo.png'
+import { desktop } from './desktop'
 import Icon from './Icon'
 import { ICONS } from './icons'
 import type { Theme } from './useTheme'
@@ -29,6 +31,14 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
 
   return (
     <nav className={collapsed ? 'sidebar collapsed' : 'sidebar'}>
+      {!desktop && (
+        <div className="sidebar-brand">
+          <img src={logo} alt="" />
+          {!collapsed && (
+            <span className="sidebar-label">Bewerbungs-Manager</span>
+          )}
+        </div>
+      )}
       <button
         type="button"
         className="sidebar-toggle"

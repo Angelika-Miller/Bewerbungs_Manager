@@ -109,18 +109,31 @@ Nötig sind SQL Server (auch Express oder LocalDB), der „ODBC Driver 18 for SQ
 
 ## Empfehlungen von Claude
 
-Die Seite „Empfehlung von Claude“ liest eine JSON-Datei, die ein geplanter Claude-Task pflegt. Die App schreibt nie in diese Datei. Welche Empfehlungen übernommen oder verworfen wurden, speichert sie getrennt in `claude-empfehlungen-status.json`.
+Die Seite „Empfehlung von Claude“ zeigt Stellen, die ein geplanter Claude-Task findet, zusammen mit einem passenden Lebenslauf und Anschreiben pro Stelle.
 
-Standardort: `%APPDATA%\BewerbungsManager\claude-empfehlungen.json`. Ein anderer Ort lässt sich in der `config.json` mit `"recommendations_file": "C:\\Pfad\\datei.json"` festlegen.
+Beim ersten Öffnen wählst du, wo der Ordner `Claude_Empfehlungen` liegen soll. Die App legt ihn an und merkt sich den Pfad in der `config.json`. Ändern lässt er sich unter „Einstellungen“.
 
-Format:
+```
+Claude_Empfehlungen/
+  claude-empfehlungen.json          von Claude gepflegt
+  claude-empfehlungen-status.json   von der App gepflegt (übernommen, verworfen)
+  Muster_GmbH_Junior_Entwicklerin_(mwd)/
+    Lebenslauf_Angelika_Miller.docx
+    Lebenslauf_Angelika_Miller.pdf
+    Anschreiben_Angelika_Miller.docx
+    Anschreiben_Angelika_Miller.pdf
+```
+
+Die App zeigt alle `.pdf`- und `.docx`-Dateien im Unterordner, deren Name mit „Lebenslauf“ oder „Anschreiben“ beginnt. Einen Lebenslauf als PDF kann sie direkt mit der ATS-Prüfung testen.
+
+Format von `claude-empfehlungen.json`:
 
 ```json
 {
   "updated": "2026-11-27T06:40:00+01:00",
   "recommendations": [
     {
-      "id": "eindeutige-kennung, zum Beispiel die Referenznummer",
+      "id": "Referenznummer oder Link",
       "company": "Firma (Pflichtfeld)",
       "title": "Stellentitel",
       "location": "Ort",
@@ -128,7 +141,9 @@ Format:
       "working_hours": "Vollzeit, hybrid",
       "salary": "48.000 bis 52.000 €",
       "reason": "Warum die Stelle passt",
-      "description": "Weitere Details",
+      "keywords": ["C#", ".NET", "SQL"],
+      "cv_layout": "einspaltig",
+      "folder": "Muster_GmbH_Junior_Entwicklerin_(mwd)",
       "source": "Stepstone",
       "found_at": "2026-11-27"
     }
@@ -136,4 +151,4 @@ Format:
 }
 ```
 
-Nur `company` ist Pflicht. Ohne `id` dient `url` oder Firma plus Titel als Kennung. Neue Einträge werden einfach an die Liste angehängt, bereits entschiedene bleiben entschieden.
+Nur `company` ist Pflicht. Ohne `id` dient `url` oder Firma plus Titel als Kennung. Ohne `folder` bildet die App den Ordnernamen aus Firma und Titel: Zeichen `<>:"/\|?*` entfallen, Leerzeichen werden zu `_`, höchstens 80 Zeichen.

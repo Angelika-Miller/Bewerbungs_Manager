@@ -1,10 +1,17 @@
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron')
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const { spawn } = require('node:child_process')
+const fs = require('node:fs')
 const net = require('node:net')
 const path = require('node:path')
 
 const DEV_URL = 'http://localhost:5173'
 const STARTUP_TIMEOUT_MS = 20000
+const TITLE_BAR_HEIGHT = 40
+const TITLE_BAR_COLORS = {
+  light: { color: '#e3f8ee', symbolColor: '#1b2b24' },
+  dark: { color: '#0c1611', symbolColor: '#e3f5ec' },
+}
+const OPENABLE_EXTENSIONS = new Set(['.pdf', '.docx', '.doc'])
 
 let backend = null
 
@@ -83,7 +90,12 @@ function createWindow(url) {
     minWidth: 900,
     minHeight: 600,
     title: 'Bewerbungs-Manager',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    backgroundColor: '#f4fbf8',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { ...TITLE_BAR_COLORS.light, height: TITLE_BAR_HEIGHT },
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       sandbox: true,
     },
@@ -97,6 +109,40 @@ function createWindow(url) {
   })
 
   window.loadURL(url)
+}
+
+function registerIpc() {
+  ipcMain.handle('choose-folder', async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const result = await dialog.showOpenDialog(window, {
+      title: 'Ordner für Claude-Empfehlungen wählen',
+      properties: ['openDirectory', 'createDirectory'],
+    })
+    return result.canceled ? null : result.filePaths[0]
+  })
+
+  ipcMain.handle('open-path', async (_event, target) => {
+    if (typeof target !== 'string' || !path.isAbsolute(target)) {
+      return 'Ungültiger Pfad'
+    }
+    const stat = await fs.promises.stat(target).catch(() => null)
+    if (!stat) {
+      return 'Datei oder Ordner nicht gefunden'
+    }
+    const extension = path.extname(target).toLowerCase()
+    if (!stat.isDirectory() && !OPENABLE_EXTENSIONS.has(extension)) {
+      return 'Dieser Dateityp wird nicht geöffnet'
+    }
+    return shell.openPath(target)
+  })
+
+  ipcMain.on('set-theme', (event, theme) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const colors = TITLE_BAR_COLORS[theme]
+    if (window && colors && typeof window.setTitleBarOverlay === 'function') {
+      window.setTitleBarOverlay({ ...colors, height: TITLE_BAR_HEIGHT })
+    }
+  })
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -114,6 +160,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
+    registerIpc()
     try {
       const url = process.argv.includes('--dev')
         ? DEV_URL

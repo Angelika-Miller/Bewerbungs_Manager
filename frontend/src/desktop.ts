@@ -1,0 +1,15 @@
+import type { Theme } from './useTheme'
+
+export interface DesktopApi {
+  chooseFolder: () => Promise<string | null>
+  openPath: (target: string) => Promise<string>
+  setTheme: (theme: Theme) => void
+}
+
+declare global {
+  interface Window {
+    desktop?: DesktopApi
+  }
+}
+
+export const desktop: DesktopApi | undefined = window.desktop

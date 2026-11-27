@@ -42,6 +42,7 @@ export interface ConfigStatus {
   storage: StorageType | null
   location: string | null
   message: string | null
+  recommendations_dir: string | null
 }
 
 export type Severity = 'error' | 'warning' | 'info'
@@ -100,16 +101,30 @@ export interface Recommendation {
   description: string | null
   source: string | null
   found_at: string | null
+  folder: string | null
+  cv_layout: string | null
+  keywords: string[]
+}
+
+export interface RecommendationDocument {
+  kind: 'cv' | 'cover_letter'
+  name: string
+  path: string
+  extension: string
 }
 
 export interface RecommendationItem {
   key: string
   decision: 'accepted' | 'dismissed' | null
+  folder_path: string | null
+  documents: RecommendationDocument[]
   recommendation: Recommendation
 }
 
 export interface RecommendationList {
-  file: string
+  configured: boolean
+  folder: string | null
+  file: string | null
   file_exists: boolean
   updated: string | null
   invalid_entries: number

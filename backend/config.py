@@ -19,7 +19,7 @@ class SqlServerSettings(BaseModel):
 class AppConfig(BaseModel):
     storage: StorageType
     sqlserver: SqlServerSettings | None = None
-    recommendations_file: str | None = None
+    recommendations_dir: str | None = None
 
 
 class ConfigStatus(BaseModel):
@@ -27,6 +27,7 @@ class ConfigStatus(BaseModel):
     storage: StorageType | None = None
     location: str | None = None
     message: str | None = None
+    recommendations_dir: str | None = None
 
 
 def data_dir() -> Path:

@@ -134,3 +134,20 @@ export function dismissRecommendation(key: string): Promise<void> {
 export function restoreRecommendation(key: string): Promise<void> {
   return recommendationAction('restore', key)
 }
+
+export function setRecommendationsDir(path: string): Promise<ConfigStatus> {
+  return request('/config/recommendations-dir', jsonBody('PUT', { path }))
+}
+
+export function recommendationDocumentUrl(key: string, name: string): string {
+  const params = new URLSearchParams({ key, name })
+  return `${API_URL}/recommendations/document?${params}`
+}
+
+export function checkRecommendationCv(
+  key: string,
+  name: string,
+): Promise<AtsResult> {
+  const params = new URLSearchParams({ key, name })
+  return request(`/recommendations/ats-check?${params}`, { method: 'POST' })
+}

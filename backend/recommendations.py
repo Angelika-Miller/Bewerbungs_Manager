@@ -1,16 +1,21 @@
 import json
 import os
+import re
 import threading
 from enum import StrEnum
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from config import data_dir, load_config
+from config import AppConfig
 from models import JobCreate, Status
 
+FOLDER_NAME = "Claude_Empfehlungen"
 RECOMMENDATIONS_FILE = "claude-empfehlungen.json"
 DECISIONS_FILE = "claude-empfehlungen-status.json"
+DOCUMENT_EXTENSIONS = {".pdf", ".docx"}
+DOCUMENT_PREFIXES = {"cv": "lebenslauf", "cover_letter": "anschreiben"}
+MAX_FOLDER_NAME = 80
 
 _lock = threading.Lock()
 
@@ -34,19 +39,33 @@ class Recommendation(BaseModel):
     description: str | None = None
     source: str | None = None
     found_at: str | None = None
+    folder: str | None = None
+    cv_layout: str | None = None
+    keywords: list[str] = []
 
     def key(self) -> str:
         return self.id or self.url or f"{self.company}|{self.title or ''}"
 
 
+class Document(BaseModel):
+    kind: str
+    name: str
+    path: str
+    extension: str
+
+
 class RecommendationItem(BaseModel):
     key: str
     decision: Decision | None
+    folder_path: str | None
+    documents: list[Document]
     recommendation: Recommendation
 
 
 class RecommendationList(BaseModel):
-    file: str
+    configured: bool
+    folder: str | None
+    file: str | None
     file_exists: bool
     updated: str | None
     invalid_entries: int
@@ -57,15 +76,28 @@ class RecommendationFileError(ValueError):
     pass
 
 
-def recommendations_path() -> Path:
-    config = load_config()
-    if config is not None and config.recommendations_file:
-        return Path(config.recommendations_file)
-    return data_dir() / RECOMMENDATIONS_FILE
+def folder_name(company: str, title: str | None) -> str:
+    raw = f"{company}_{title}" if title else company
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", raw)
+    cleaned = re.sub(r"\s+", "_", cleaned.strip())
+    cleaned = re.sub(r"_+", "_", cleaned).strip("._")
+    return cleaned[:MAX_FOLDER_NAME].rstrip("._") or "Stelle"
 
 
-def decisions_path() -> Path:
-    return data_dir() / DECISIONS_FILE
+def resolve_recommendations_dir(chosen: str) -> Path:
+    path = Path(chosen.strip().strip('"')).expanduser()
+    if not path.is_absolute():
+        raise ValueError("Bitte einen vollständigen Pfad angeben, zum Beispiel C:\\...")
+    if path.name != FOLDER_NAME:
+        path = path / FOLDER_NAME
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _root(config: AppConfig | None) -> Path | None:
+    if config is None or not config.recommendations_dir:
+        return None
+    return Path(config.recommendations_dir)
 
 
 def _read_json(path: Path) -> object:
@@ -73,16 +105,20 @@ def _read_json(path: Path) -> object:
         return json.load(file)
 
 
-def _read_decisions() -> dict[str, str]:
-    path = decisions_path()
+def _decisions_path(root: Path) -> Path:
+    return root / DECISIONS_FILE
+
+
+def _read_decisions(root: Path) -> dict[str, str]:
+    path = _decisions_path(root)
     if not path.exists():
         return {}
     data = _read_json(path)
     return data if isinstance(data, dict) else {}
 
 
-def _write_decisions(decisions: dict[str, str]) -> None:
-    path = decisions_path()
+def _write_decisions(root: Path, decisions: dict[str, str]) -> None:
+    path = _decisions_path(root)
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = path.with_suffix(".tmp")
     temp_path.write_text(
@@ -91,10 +127,57 @@ def _write_decisions(decisions: dict[str, str]) -> None:
     os.replace(temp_path, path)
 
 
-def load_recommendations() -> RecommendationList:
-    path = recommendations_path()
+def _inside(root: Path, candidate: Path) -> bool:
+    try:
+        candidate.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def _documents(root: Path, recommendation: Recommendation) -> tuple[Path | None, list]:
+    name = recommendation.folder or folder_name(
+        recommendation.company, recommendation.title
+    )
+    folder = root / name
+    if not _inside(root, folder) or not folder.is_dir():
+        return None, []
+    documents = []
+    for file in sorted(folder.iterdir()):
+        extension = file.suffix.lower()
+        if not file.is_file() or extension not in DOCUMENT_EXTENSIONS:
+            continue
+        lowered = file.name.lower()
+        for kind, prefix in DOCUMENT_PREFIXES.items():
+            if lowered.startswith(prefix):
+                documents.append(
+                    Document(
+                        kind=kind,
+                        name=file.name,
+                        path=str(file.resolve()),
+                        extension=extension.lstrip("."),
+                    )
+                )
+    return folder.resolve(), documents
+
+
+def load_recommendations(config: AppConfig | None) -> RecommendationList:
+    root = _root(config)
+    if root is None:
+        return RecommendationList(
+            configured=False,
+            folder=None,
+            file=None,
+            file_exists=False,
+            updated=None,
+            invalid_entries=0,
+            items=[],
+        )
+    path = root / RECOMMENDATIONS_FILE
     if not path.exists():
         return RecommendationList(
+            configured=True,
+            folder=str(root),
             file=str(path),
             file_exists=False,
             updated=None,
@@ -113,7 +196,7 @@ def load_recommendations() -> RecommendationList:
         entries = []
     updated = data.get("updated") if isinstance(data, dict) else None
 
-    decisions = _read_decisions()
+    decisions = _read_decisions(root)
     items: list[RecommendationItem] = []
     seen: set[str] = set()
     invalid = 0
@@ -128,14 +211,19 @@ def load_recommendations() -> RecommendationList:
             continue
         seen.add(key)
         decision = decisions.get(key)
+        folder, documents = _documents(root, recommendation)
         items.append(
             RecommendationItem(
                 key=key,
                 decision=Decision(decision) if decision in Decision else None,
+                folder_path=str(folder) if folder else None,
+                documents=documents,
                 recommendation=recommendation,
             )
         )
     return RecommendationList(
+        configured=True,
+        folder=str(root),
         file=str(path),
         file_exists=True,
         updated=str(updated) if updated else None,
@@ -144,29 +232,34 @@ def load_recommendations() -> RecommendationList:
     )
 
 
-def find_recommendation(key: str) -> Recommendation | None:
-    for item in load_recommendations().items:
+def find_item(config: AppConfig | None, key: str) -> RecommendationItem | None:
+    for item in load_recommendations(config).items:
         if item.key == key:
-            return item.recommendation
+            return item
     return None
 
 
-def set_decision(key: str, decision: Decision | None) -> None:
+def set_decision(config: AppConfig | None, key: str, decision: Decision | None) -> None:
+    root = _root(config)
+    if root is None:
+        raise RecommendationFileError("Der Empfehlungsordner ist nicht eingerichtet.")
     with _lock:
-        decisions = _read_decisions()
+        decisions = _read_decisions(root)
         if decision is None:
             decisions.pop(key, None)
         else:
             decisions[key] = decision.value
-        _write_decisions(decisions)
+        _write_decisions(root, decisions)
 
 
-def to_job(recommendation: Recommendation) -> JobCreate:
+def to_job(item: RecommendationItem) -> JobCreate:
+    recommendation = item.recommendation
     parts = [
         recommendation.reason and f"Warum es passt: {recommendation.reason}",
         recommendation.salary and f"Gehalt: {recommendation.salary}",
         recommendation.description,
         recommendation.source and f"Gefunden über: {recommendation.source}",
+        item.folder_path and f"Unterlagen: {item.folder_path}",
     ]
     description = "\n\n".join(part for part in parts if part)
     return JobCreate(
@@ -175,6 +268,7 @@ def to_job(recommendation: Recommendation) -> JobCreate:
         location=recommendation.location,
         website=recommendation.url,
         working_hours=recommendation.working_hours,
+        keywords=recommendation.keywords,
         description=description or None,
         status=Status.OPEN,
     )
