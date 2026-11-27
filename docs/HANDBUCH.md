@@ -126,6 +126,7 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 
 **Gut zu wissen**
 - Optional: Lege eine Datei `Lebenslauf_Vorlage.docx` in den Ordner. Claude nutzt sie als Grundlage.
+- Optional: Lege eine Datei `Meine_Texte.txt` mit 2 bis 3 Texten in den Ordner, die du selbst geschrieben hast, zum Beispiel E-Mails. Dann klingen die Anschreiben mehr nach dir.
 - Claude darf nichts erfinden. Prüfe trotzdem jede Datei, bevor du sie verschickst.
 
 ```
@@ -143,7 +144,7 @@ Du bist meine Assistenz für die Jobsuche und läufst einmal täglich auf meinem
 - Nicht gewünscht: [zum Beispiel Zeitarbeit, Schichtdienst]
 
 ## Suche
-Suche neue Stellen, die zu meinem Profil passen: Jobbörse der Bundesagentur für Arbeit, StepStone, Indeed, XING und Karriereseiten von Firmen in meiner Region. Nur Anzeigen, die noch online sind. Höchstens 5 Empfehlungen pro Tag, lieber weniger und dafür passend.
+Suche neue Stellen, die zu meinem Profil passen: Jobbörse der Bundesagentur für Arbeit, StepStone, Indeed, XING, get in IT und Karriereseiten von Firmen in meiner Region. Nur Anzeigen, die noch online sind. Höchstens 5 Empfehlungen pro Tag, lieber weniger und dafür passend.
 
 ## Ordner
 ORDNER ist [PFAD AUS DEN EINSTELLUNGEN DER APP]. Lege alle Ergebnisse dort ab. Erreichst du den Ordner nicht, versuche keinen anderen Weg und schreib mir das in der Zusammenfassung.
@@ -157,8 +158,25 @@ ORDNER ist [PFAD AUS DEN EINSTELLUNGEN DER APP]. Lege alle Ergebnisse dort ab. E
 a) Unterordner ORDNER\<FIRMA>_<STELLENTITEL> anlegen. Die Zeichen < > : " / \ | ? * entfernen, Leerzeichen durch _ ersetzen, höchstens 80 Zeichen.
 b) Keywords: 5 bis 10 Begriffe aus der Anzeige, die ich laut Profil wirklich erfülle.
 c) Lebenslauf: einspaltig und ATS-freundlich bei großen Firmen, Konzernen, öffentlichem Dienst oder Bewerberportalen. Zweispaltig bei kleinen Firmen. Profil passend zur Stelle, passende Erfahrung nach oben, Keywords einbauen, wo sie zutreffen. Nichts erfinden: keine Kenntnisse, Zeiträume, Abschlüsse oder Projekte, die nicht im Profil stehen. Höchstens 2 Seiten. Dateien: Lebenslauf_[VORNAME]_[NACHNAME].docx und .pdf
-d) Anschreiben: persönlich, ohne Floskeln, Bezug auf die Firma und die Anzeige, Keywords natürlich einbauen, höchstens 1 Seite. Dateien: Anschreiben_[VORNAME]_[NACHNAME].docx und .pdf
-e) Jedes PDF prüfen: Text auswählbar, Umlaute korrekt, Seitenzahl passt. Erst dann alle Dateien in den Unterordner legen.
+d) Anschreiben nach den Regeln unter „Anschreiben“, Keywords natürlich einbauen, höchstens 1 Seite. Dateien: Anschreiben_[VORNAME]_[NACHNAME].docx und .pdf
+e) Jedes PDF prüfen: Text auswählbar, Umlaute korrekt, Seitenzahl passt, im Anschreiben kein „–“, kein „—“ und keine Zeile „Anlagen“. Erst dann alle Dateien in den Unterordner legen.
+
+## Anschreiben
+Aufbau: Absender, Empfänger, Ort und Datum, Betreff „Bewerbung als [Stellentitel]“, persönliche Anrede wenn möglich. Zwei bis drei Anforderungen aus der Anzeige mit echten Erfahrungen belegen. Schluss mit „Mit freundlichen Grüßen“ und meinem Namen. KEINE Zeile „Anlagen“ und keine Aufzählung der Anlagen.
+
+Ton: Es soll klingen, als hätte ich es selbst geschrieben. Professionell, aber locker und direkt. Kein Werbetext.
+1. Liegt ORDNER\Meine_Texte.txt vor, lies sie zuerst. Darin stehen Texte, die ich selbst geschrieben habe. Übernimm Satzlänge, Wortwahl und Ton, aber keine Inhalte.
+2. Kurze bis mittellange Sätze, ein Gedanke pro Satz. Absätze dürfen unterschiedlich lang sein.
+3. Konkrete Beispiele statt Eigenschaften aufzählen.
+4. Der erste Satz geht direkt auf die Stelle oder die Firma ein.
+
+Verboten, weil es nach KI klingt:
+- Gedankenstriche. Stattdessen Punkt, Komma oder Doppelpunkt.
+- Einstiege wie „…, ist genau das, was mich begeistert“, „Mit großem Interesse habe ich“, „Hiermit bewerbe ich mich“.
+- Floskeln wie „spannende Herausforderung“, „Leidenschaft“, „mit Begeisterung“, „durchstarten“, „Mehrwert“, „nahtlos“, „ich freue mich sehr“.
+- Aufzählungen aus genau drei Eigenschaften und Sätze nach dem Muster „nicht nur X, sondern auch Y“.
+
+Prüfe jedes Anschreiben: Würde ich das so in eine E-Mail schreiben? Klingt ein Satz zu glatt, schreib ihn einfacher.
 
 ## claude-empfehlungen.json
 Bestehende Einträge behalten, neue anhängen, updated auf den aktuellen Zeitpunkt setzen. Gültiges UTF-8-JSON ohne Kommentare:
