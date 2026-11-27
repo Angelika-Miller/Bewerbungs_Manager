@@ -15,7 +15,7 @@ export function matchesFilter(job: Job, filter: JobFilterValues): boolean {
   if (search === '') {
     return true
   }
-  return [job.company, job.location, job.description].some((value) =>
-    value?.toLowerCase().includes(search),
+  return [job.company, job.job_field, job.location, job.description].some(
+    (value) => value?.toLowerCase().includes(search),
   )
 }

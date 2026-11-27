@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { downloadJobsExcel, getJobs } from './api'
+import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import { downloadJobsExcel, getJobs, importJobsExcel } from './api'
 import { EMPTY_FILTER, matchesFilter } from './filter'
 import type { JobFilterValues } from './filter'
 import JobDetail from './JobDetail'
@@ -11,6 +12,9 @@ import type { Job } from './types'
 function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  const importInput = useRef<HTMLInputElement>(null)
   const [filter, setFilter] = useState<JobFilterValues>(EMPTY_FILTER)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [editing, setEditing] = useState<Job | 'new' | null>(null)
@@ -39,6 +43,34 @@ function JobsPage() {
     setEditing(null)
   }
 
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) {
+      return
+    }
+    setImporting(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const result = await importJobsExcel(file)
+      setJobs(await getJobs())
+      const parts = [`${result.imported} Bewerbungen importiert`]
+      if (result.duplicates > 0) {
+        parts.push(`${result.duplicates} schon vorhanden und übersprungen`)
+      }
+      setNotice(`${parts.join(', ')}.`)
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'Excel-Import fehlgeschlagen',
+      )
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const knownJobFields = [
     ...new Set(
       jobs
@@ -64,6 +96,11 @@ function JobsPage() {
       </div>
 
       {error && <p role="alert">{error}</p>}
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
 
       {selectedJob ? (
         <JobDetail
@@ -81,18 +118,36 @@ function JobsPage() {
             <p>
               {visibleJobs.length} von {jobs.length} Bewerbungen
             </p>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() =>
-                downloadJobsExcel().catch(() =>
-                  setError('Excel-Export fehlgeschlagen'),
-                )
-              }
-              disabled={jobs.length === 0}
-            >
-              Als Excel exportieren
-            </button>
+            <div className="list-actions">
+              <input
+                ref={importInput}
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={handleImport}
+                hidden
+              />
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => importInput.current?.click()}
+                disabled={importing}
+                title="Einträge ohne Status werden als Beworben übernommen"
+              >
+                {importing ? 'Wird importiert' : 'Excel importieren'}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  downloadJobsExcel().catch(() =>
+                    setError('Excel-Export fehlgeschlagen'),
+                  )
+                }
+                disabled={jobs.length === 0}
+              >
+                Als Excel exportieren
+              </button>
+            </div>
           </div>
 
           {jobs.length === 0 ? (
@@ -107,6 +162,7 @@ function JobsPage() {
               <thead>
                 <tr>
                   <th>Firma</th>
+                  <th>Jobrichtung</th>
                   <th>Standort</th>
                   <th>Status</th>
                 </tr>
@@ -123,6 +179,7 @@ function JobsPage() {
                         {job.company}
                       </button>
                     </td>
+                    <td>{job.job_field}</td>
                     <td>{job.location}</td>
                     <td>
                       <StatusBadge status={job.status} />

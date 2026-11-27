@@ -576,3 +576,15 @@ button.secondary:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.list-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.notice {
+  padding: 0.75rem var(--space);
+  background-color: var(--color-surface);
+  border-left: 4px solid var(--color-focus);
+  border-radius: var(--radius);
+}

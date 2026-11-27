@@ -2,6 +2,7 @@ import type {
   AppConfig,
   AtsResult,
   ConfigStatus,
+  ImportResult,
   Job,
   JobCreate,
   JobOfferDetails,
@@ -104,4 +105,10 @@ export function searchJobOffers(
 
 export function getJobOfferDetails(refnr: string): Promise<JobOfferDetails> {
   return request(`/jobsearch/${encodeURIComponent(refnr)}`)
+}
+
+export function importJobsExcel(file: File): Promise<ImportResult> {
+  const body = new FormData()
+  body.append('file', file)
+  return request('/import/jobs.xlsx', { method: 'POST', body })
 }

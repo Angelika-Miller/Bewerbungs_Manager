@@ -81,3 +81,9 @@ export interface JobOfferDetails {
   description: string | null
   working_hours: string | null
 }
+
+export interface ImportResult {
+  imported: number
+  duplicates: number
+  empty_rows: number
+}

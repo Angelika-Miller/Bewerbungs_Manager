@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from app_state import get_repository, state, storage_location
 from ats_check import AtsResult, InvalidPdfError, check_resume
 from config import AppConfig, ConfigStatus, StorageType, load_config, save_config
+from excel_import import ImportResult, InvalidExcelError, import_jobs
 from export import jobs_to_xlsx
 from jobs_api import (
     JobOfferDetails,
@@ -20,7 +21,7 @@ from jobs_api import (
     job_details,
     search_jobs,
 )
-from models import Job, JobCreate, StatusUpdate
+from models import Job, JobCreate, Status, StatusUpdate
 from repositories.base import JobRepository
 
 Repository = Annotated[JobRepository, Depends(get_repository)]
@@ -92,6 +93,19 @@ def export_jobs(repository: Repository) -> Response:
         media_type=XLSX_MEDIA_TYPE,
         headers={"Content-Disposition": 'attachment; filename="bewerbungen.xlsx"'},
     )
+
+
+@app.post("/import/jobs.xlsx")
+def import_excel(
+    file: UploadFile, repository: Repository, default_status: Status = Status.APPLIED
+) -> ImportResult:
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Die Datei ist größer als 10 MB.")
+    try:
+        return import_jobs(data, repository, default_status)
+    except InvalidExcelError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @app.get("/jobs")
