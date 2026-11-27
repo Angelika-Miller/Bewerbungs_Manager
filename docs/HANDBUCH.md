@@ -20,7 +20,7 @@ Kurz und knapp. Jede Seite hat dieselben drei Teile: **Wofür**, **So geht's**, 
 2. **„+ Bewerbung hinzufügen“** klicken und die erste Bewerbung eintragen.
 3. **Fertig.** Alles wird automatisch gespeichert.
 
-> Links ist die Navigation. Unten links schaltest du zwischen hellem und dunklem Design um.
+> Links ist die Navigation. Unten links findest du dieses Handbuch und den Schalter für helles und dunkles Design.
 
 ---
 

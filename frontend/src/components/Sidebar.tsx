@@ -63,6 +63,16 @@ function Sidebar({ theme, onToggleTheme }: SidebarProps) {
         </NavLink>
       ))}
 
+      <NavLink
+        to="/handbuch"
+        className="sidebar-link sidebar-handbook"
+        aria-label="Handbuch"
+        title="Handbuch"
+      >
+        <Icon src={ICONS.book} />
+        {!collapsed && <span className="sidebar-label">Handbuch</span>}
+      </NavLink>
+
       <button
         type="button"
         className="sidebar-theme"

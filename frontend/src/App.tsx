@@ -4,6 +4,7 @@ import { getConfig } from './api/client'
 import { desktop } from './lib/desktop'
 import TitleBar from './components/TitleBar'
 import AtsPage from './pages/AtsPage'
+import HandbookPage from './pages/HandbookPage'
 import JobSearchPage from './pages/JobSearchPage'
 import JobsPage from './pages/JobsPage'
 import RecommendationsPage from './pages/RecommendationsPage'
@@ -80,6 +81,7 @@ function AppContent() {
             element={<RecommendationsPage onFolderSaved={loadConfig} />}
           />
           <Route path="/ats" element={<AtsPage />} />
+          <Route path="/handbuch" element={<HandbookPage />} />
           <Route
             path="/einstellungen"
             element={
