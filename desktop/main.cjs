@@ -5,7 +5,7 @@ const net = require('node:net')
 const path = require('node:path')
 
 const DEV_URL = 'http://localhost:5173'
-const STARTUP_TIMEOUT_MS = 60000
+const STARTUP_TIMEOUT_MS = 180000
 const HEALTH_POLL_MS = 250
 const LOG_TAIL_CHARS = 4000
 const LOG_FLUSH_TIMEOUT_MS = 1500
@@ -150,7 +150,7 @@ function waitForBackend(url, child) {
         resolve()
       } else if (Date.now() > deadline) {
         fail(
-          `Das Backend ist nach ${STARTUP_TIMEOUT_MS / 1000} Sekunden nicht gestartet.`,
+          `Das Backend ist nach ${STARTUP_TIMEOUT_MS / 60000} Minuten nicht gestartet.`,
         )
       } else {
         setTimeout(poll, HEALTH_POLL_MS)
