@@ -244,6 +244,8 @@ Schick mir am Ende eine kurze Nachricht: Anzahl neuer Empfehlungen mit Firma und
 | Problem | Lösung |
 | --- | --- |
 | „Backend nicht erreichbar“ | App schließen und neu öffnen. |
+| Start dauert lange | Nach einem Virenscan normal. Bis zu einer Minute warten. |
+| „Start fehlgeschlagen“ | Auf **Details** klicken und die Schritte der Reihe nach befolgen. |
 | Windows warnt beim Installieren | „Weitere Informationen“, dann „Trotzdem ausführen“. |
 | Liste ist leer | In den Einstellungen prüfen, ob die richtige Speicherung gewählt ist. |
 | Keine Claude-Empfehlungen | Der Task braucht Zugriff auf den Ordner und muss gelaufen sein. Dann „Aktualisieren“. |

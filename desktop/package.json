@@ -19,6 +19,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
+      "splash-preload.cjs",
+      "splash/**",
       "build/icon.png"
     ],
     "extraResources": [

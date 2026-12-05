@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'"
+    />
+    <title>Bewerbungs-Manager</title>
+    <link rel="stylesheet" href="splash.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="card-header">
+        <img src="../build/icon.png" alt="" class="logo" />
+        <span class="app-name">Bewerbungs-Manager</span>
+        <button
+          type="button"
+          class="close-button"
+          id="close"
+          aria-label="Schließen"
+        >
+          ✕
+        </button>
+      </header>
+
+      <section id="loading" class="view">
+        <h1>Wird gestartet</h1>
+        <p class="status" id="status">Backend wird gestartet</p>
+        <div
+          class="progress"
+          role="progressbar"
+          aria-label="Startvorgang"
+          aria-busy="true"
+        >
+          <div class="progress-bar"></div>
+        </div>
+        <p class="hint" id="slow-hint" hidden>
+          Das dauert länger als sonst. Nach einem Virenscan oder Windows-Update
+          prüft Windows alle Programmdateien neu. Das kann bis zu einer Minute
+          dauern.
+        </p>
+      </section>
+
+      <section id="error" class="view" hidden>
+        <div class="error-badge" aria-hidden="true">!</div>
+        <h1>Start fehlgeschlagen</h1>
+        <p class="status" id="error-message"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="retry">
+            Erneut versuchen
+          </button>
+          <button
+            type="button"
+            class="secondary"
+            id="details-toggle"
+            aria-expanded="false"
+            aria-controls="details"
+          >
+            Details
+          </button>
+        </div>
+
+        <div id="details" class="details" hidden>
+          <h2>Das kannst du tun</h2>
+          <ol class="steps">
+            <li>
+              <strong>Erneut versuchen.</strong>
+              Nach einem Virenscan oder Windows-Update dauert der erste Start
+              oft länger.
+            </li>
+            <li>
+              <strong>Hängende Prozesse beenden.</strong>
+              Task-Manager mit Strg + Umschalt + Esc öffnen und alles mit
+              „Bewerbungs-Manager“ im Namen beenden.
+            </li>
+            <li>
+              <strong>Computer neu starten.</strong>
+              Das gibt gesperrte Dateien und belegte Ports wieder frei.
+            </li>
+            <li>
+              <strong>Log-Datei ansehen.</strong>
+              Dort steht der genaue Fehler des Backends.
+            </li>
+          </ol>
+          <button type="button" class="secondary small" id="open-log">
+            Log-Datei öffnen
+          </button>
+          <pre class="log" id="log" hidden></pre>
+        </div>
+      </section>
+    </main>
+    <script src="splash.js"></script>
+  </body>
+</html>
