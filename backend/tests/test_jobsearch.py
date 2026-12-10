@@ -24,7 +24,7 @@ SEARCH_V6 = {
             "stellenangebotsTitel": "Junior Entwickler C# (m/w/d)",
             "hauptberuf": "Softwareentwickler/in",
             "firma": "Muster GmbH",
-            "stellenlokationen": [{"adresse": {"plz": "71101", "ort": "Schönaich"}}],
+            "stellenlokationen": [{"adresse": {"plz": "70173", "ort": "Stuttgart"}}],
             "veroeffentlichungszeitraum": {"von": "2026-11-20"},
             "externeURL": "https://muster.de/jobs/1",
         }
@@ -85,7 +85,7 @@ def test_search_reads_v6_response(
     assert urls[0].endswith("/pc/v6/jobs")
     assert offer["title"] == "Junior Entwickler C# (m/w/d)"
     assert offer["employer"] == "Muster GmbH"
-    assert offer["location"] == "71101 Schönaich"
+    assert offer["location"] == "70173 Stuttgart"
     assert offer["job_field"] == "Softwareentwickler/in"
     assert offer["published"] == "2026-11-20"
     assert offer["url"] == "https://muster.de/jobs/1"

@@ -1,35 +1,10 @@
 import os
-from enum import StrEnum
 from pathlib import Path
 
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from core.files import write_text_atomic
-
-
-class StorageType(StrEnum):
-    SQLITE = "sqlite"
-    JSON = "json"
-    SQLSERVER = "sqlserver"
-
-
-class SqlServerSettings(BaseModel):
-    server: str
-    database: str
-
-
-class AppConfig(BaseModel):
-    storage: StorageType
-    sqlserver: SqlServerSettings | None = None
-    recommendations_dir: str | None = None
-
-
-class ConfigStatus(BaseModel):
-    configured: bool
-    storage: StorageType | None = None
-    location: str | None = None
-    message: str | None = None
-    recommendations_dir: str | None = None
+from models.config import AppConfig
 
 
 def data_dir() -> Path:

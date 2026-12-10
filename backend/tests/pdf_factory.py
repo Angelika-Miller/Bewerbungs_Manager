@@ -1,4 +1,9 @@
-def make_pdf(pages: list[list[tuple[float, float, str]]]) -> bytes:
+from collections.abc import Sequence
+
+TextLine = tuple[float, float, str]
+
+
+def make_pdf(pages: Sequence[Sequence[TextLine]]) -> bytes:
     objects: list[bytes] = []
     page_ids = []
     font_id = 3 + 2 * len(pages)

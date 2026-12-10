@@ -1,7 +1,8 @@
 import logging
 from pathlib import Path
 
-from core.config import AppConfig, SqlServerSettings, StorageType, data_dir
+from core.config_file import data_dir
+from models.config import AppConfig, SqlServerSettings, StorageType
 from repositories.base import JobRepository
 from repositories.json_repo import JsonRepository
 from repositories.sqlite_repo import SqliteRepository

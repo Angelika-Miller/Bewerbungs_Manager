@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from core.app_state import state
-from core.config import load_config
+from core.config_file import load_config
 from routers import jobs, recommendations, settings, tools
 
 

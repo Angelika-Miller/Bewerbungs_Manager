@@ -3,7 +3,7 @@ import threading
 from pathlib import Path
 
 from core.files import write_text_atomic
-from core.models import Job, JobCreate, Status
+from models.job import Job, JobCreate, Status
 from repositories.base import JobRepository
 
 

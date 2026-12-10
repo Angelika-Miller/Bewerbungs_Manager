@@ -44,3 +44,9 @@ STATUS_LABELS = {
     Status.REJECTED: "Abgelehnt",
     Status.CLOSED: "Stelle geschlossen",
 }
+
+
+class ImportResult(BaseModel):
+    imported: int
+    duplicates: int
+    empty_rows: int

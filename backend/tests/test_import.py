@@ -24,22 +24,22 @@ def test_import_own_list(configured_client: TestClient) -> None:
     data = workbook_bytes(
         [
             ["Firma", "Ansprechpartner/in", "Position"],
-            ["Adesso", " -", "Junior Softwareentwicklerin "],
-            ["Harvery  Nash", None, "Junior Full Stack Developer"],
+            ["Alpha Software", " -", "Junior Softwareentwicklerin "],
+            ["Beta  Consulting", None, "Junior Full Stack Developer"],
             [None, None, None],
-            ["FERCHAU", "Frau Dürr", "Softwareentwicklerin"],
+            ["Muster GmbH", "Frau Beispiel", "Softwareentwicklerin"],
         ]
     )
     result = upload(configured_client, data).json()
     assert result == {"imported": 3, "duplicates": 0, "empty_rows": 1}
 
     jobs = configured_client.get("/jobs").json()
-    assert jobs[0]["company"] == "Adesso"
+    assert jobs[0]["company"] == "Alpha Software"
     assert jobs[0]["contact_person"] is None
     assert jobs[0]["job_field"] == "Junior Softwareentwicklerin"
     assert jobs[0]["status"] == "applied"
-    assert jobs[1]["company"] == "Harvery Nash"
-    assert jobs[2]["contact_person"] == "Frau Dürr"
+    assert jobs[1]["company"] == "Beta Consulting"
+    assert jobs[2]["contact_person"] == "Frau Beispiel"
 
     again = upload(configured_client, data).json()
     assert again == {"imported": 0, "duplicates": 3, "empty_rows": 1}

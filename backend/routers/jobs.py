@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException, Response, UploadFile
 
 from core.dependencies import Repository, read_upload
-from core.models import Job, JobCreate, Status, StatusUpdate
+from models.job import ImportResult, Job, JobCreate, Status, StatusUpdate
 from services.excel_export import jobs_to_xlsx
-from services.excel_import import ImportResult, InvalidExcelError, import_jobs
+from services.excel_import import InvalidExcelError, import_jobs
 
 router = APIRouter(tags=["Bewerbungen"])
 

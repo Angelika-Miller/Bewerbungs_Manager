@@ -5,14 +5,12 @@ from fastapi.responses import FileResponse
 
 from core.app_state import state
 from core.dependencies import Repository
-from core.models import Job
-from routers.tools import check_resume_or_400
-from services.ats_check import AtsResult
+from models.ats import AtsResult
+from models.job import Job
+from models.recommendation import Decision, RecommendationItem, RecommendationList
+from routers.shared import check_resume_or_400
 from services.recommendations import (
-    Decision,
     RecommendationFileError,
-    RecommendationItem,
-    RecommendationList,
     find_item,
     load_recommendations,
     set_decision,

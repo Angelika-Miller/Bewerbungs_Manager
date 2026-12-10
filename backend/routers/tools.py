@@ -1,23 +1,12 @@
 from fastapi import APIRouter, HTTPException, UploadFile
 
 from core.dependencies import read_upload
-from services.ats_check import AtsResult, InvalidPdfError, check_resume
-from services.job_search import (
-    JobOfferDetails,
-    JobSearchError,
-    JobSearchResult,
-    job_details,
-    search_jobs,
-)
+from models.ats import AtsResult
+from models.job_search import JobOfferDetails, JobSearchResult
+from routers.shared import check_resume_or_400
+from services.job_search import JobSearchError, job_details, search_jobs
 
 router = APIRouter(tags=["Werkzeuge"])
-
-
-def check_resume_or_400(data: bytes) -> AtsResult:
-    try:
-        return check_resume(data)
-    except InvalidPdfError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.post("/ats/check")

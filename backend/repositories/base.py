@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from typing import Any
 
-from core.models import Job, JobCreate, Status
+from models.job import Job, JobCreate, Status
 
 JOB_COLUMNS = (
     "company",

@@ -1,7 +1,8 @@
 import base64
 
 import requests
-from pydantic import BaseModel
+
+from models.job_search import JobOffer, JobOfferDetails, JobSearchResult
 
 BASE_URL = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
 JOB_PAGE_URL = "https://www.arbeitsagentur.de/jobsuche/jobdetail/{refnr}"
@@ -21,28 +22,6 @@ WORKING_HOURS = {
     "HEIMARBEIT_TELEARBEIT": "Homeoffice",
     "MINIJOB": "Minijob",
 }
-
-
-class JobOffer(BaseModel):
-    refnr: str
-    title: str
-    employer: str | None = None
-    location: str | None = None
-    job_field: str | None = None
-    published: str | None = None
-    url: str
-
-
-class JobSearchResult(BaseModel):
-    total: int
-    page: int
-    offers: list[JobOffer]
-
-
-class JobOfferDetails(BaseModel):
-    refnr: str
-    description: str | None = None
-    working_hours: str | None = None
 
 
 class JobSearchError(Exception):
@@ -127,17 +106,17 @@ def _items(data: dict) -> list[dict]:
     return data.get("ergebnisliste") or data.get("stellenangebote") or []
 
 
-def search_jobs(what: str, where: str, radius: int, page: int) -> JobSearchResult:
-    params = {
+def search_jobs(query: str, location: str, radius: int, page: int) -> JobSearchResult:
+    params: dict[str, str | int] = {
         "angebotsart": 1,
         "page": page,
         "size": PAGE_SIZE,
         "umkreis": radius,
     }
-    if what:
-        params["was"] = what
-    if where:
-        params["wo"] = where
+    if query:
+        params["was"] = query
+    if location:
+        params["wo"] = location
 
     data = _json(_get("/pc/v6/jobs", params))
     offers = [

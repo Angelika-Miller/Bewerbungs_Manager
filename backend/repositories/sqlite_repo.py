@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from core.models import Job, JobCreate, Status
+from models.job import Job, JobCreate, Status
 from repositories.base import JOB_COLUMNS, JobRepository, job_to_row, row_to_job
 
 CREATE_TABLE = """
@@ -53,6 +53,8 @@ class SqliteRepository(JobRepository):
         with self._connect() as conn:
             cursor = conn.execute(INSERT_JOB, job_to_row(job))
             new_id = cursor.lastrowid
+        if new_id is None:
+            raise sqlite3.DatabaseError("Keine ID für die neue Bewerbung erhalten")
         return Job(id=new_id, **job.model_dump())
 
     def get_jobs(self) -> list[Job]:

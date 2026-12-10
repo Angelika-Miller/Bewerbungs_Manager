@@ -2,7 +2,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from core.app_state import state, storage_file, storage_location
-from core.config import AppConfig, ConfigStatus, load_config, save_config
+from core.config_file import load_config, save_config
+from models.config import AppConfig, ConfigStatus
 from services.recommendations import resolve_recommendations_dir
 
 router = APIRouter(tags=["Einstellungen"])

@@ -4,8 +4,8 @@ from tests.pdf_factory import make_pdf
 
 GOOD_RESUME = [
     [
-        (72, 780, "Angelika Muster"),
-        (72, 765, "angelika@example.com  0170 1234567"),
+        (72, 780, "Max Mustermann"),
+        (72, 765, "max@example.com  0170 1234567"),
         (72, 730, "Berufserfahrung"),
         (72, 715, "Softwareentwicklerin bei Beispiel GmbH"),
         (72, 690, "Ausbildung"),

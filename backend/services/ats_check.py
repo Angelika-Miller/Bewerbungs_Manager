@@ -1,10 +1,10 @@
 import re
-from enum import StrEnum
 from io import BytesIO
 
-from pydantic import BaseModel
 from pypdf import PageObject, PdfReader
 from pypdf.errors import PdfReadError
+
+from models.ats import AtsIssue, AtsPage, AtsResult, Severity
 
 MIN_TEXT_PER_PAGE = 30
 LONG_WORD_LENGTH = 40
@@ -25,33 +25,8 @@ SECTIONS = {
 }
 
 
-class Severity(StrEnum):
-    ERROR = "error"
-    WARNING = "warning"
-    INFO = "info"
-
-
 SEVERITY_ORDER = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 MAX_FINDINGS_PER_CHECK = 3
-
-
-class AtsIssue(BaseModel):
-    severity: Severity
-    message: str
-    page: int | None = None
-    snippet: str | None = None
-
-
-class AtsPage(BaseModel):
-    number: int
-    text: str
-
-
-class AtsResult(BaseModel):
-    page_count: int
-    word_count: int
-    issues: list[AtsIssue]
-    pages: list[AtsPage]
 
 
 class InvalidPdfError(ValueError):

@@ -5,7 +5,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from core.models import STATUS_LABELS, Job
+from models.job import STATUS_LABELS, Job
 
 COLUMNS: list[tuple[str, Callable[[Job], str]]] = [
     ("Firma", lambda job: job.company),

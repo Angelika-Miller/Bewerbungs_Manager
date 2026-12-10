@@ -1,75 +1,33 @@
 import json
 import re
 import threading
-from enum import StrEnum
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import ValidationError
 
-from core.config import AppConfig
 from core.files import write_text_atomic
-from core.models import JobCreate, Status
+from models.config import AppConfig
+from models.job import JobCreate, Status
+from models.recommendation import (
+    Decision,
+    Document,
+    DocumentKind,
+    Recommendation,
+    RecommendationItem,
+    RecommendationList,
+)
 
 FOLDER_NAME = "Claude_Empfehlungen"
 RECOMMENDATIONS_FILE = "claude-empfehlungen.json"
 DECISIONS_FILE = "claude-empfehlungen-status.json"
 DOCUMENT_EXTENSIONS = {".pdf", ".docx"}
-DOCUMENT_PREFIXES = {"cv": "lebenslauf", "cover_letter": "anschreiben"}
+DOCUMENT_PREFIXES = {
+    DocumentKind.CV: "lebenslauf",
+    DocumentKind.COVER_LETTER: "anschreiben",
+}
 MAX_FOLDER_NAME = 80
 
 _lock = threading.Lock()
-
-
-class Decision(StrEnum):
-    ACCEPTED = "accepted"
-    DISMISSED = "dismissed"
-
-
-class Recommendation(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-    id: str | None = None
-    company: str
-    title: str | None = None
-    location: str | None = None
-    url: str | None = None
-    working_hours: str | None = None
-    salary: str | None = None
-    reason: str | None = None
-    description: str | None = None
-    source: str | None = None
-    found_at: str | None = None
-    folder: str | None = None
-    cv_layout: str | None = None
-    keywords: list[str] = []
-
-    def key(self) -> str:
-        return self.id or self.url or f"{self.company}|{self.title or ''}"
-
-
-class Document(BaseModel):
-    kind: str
-    name: str
-    path: str
-    extension: str
-
-
-class RecommendationItem(BaseModel):
-    key: str
-    decision: Decision | None
-    folder_path: str | None
-    documents: list[Document]
-    recommendation: Recommendation
-
-
-class RecommendationList(BaseModel):
-    configured: bool = False
-    folder: str | None = None
-    file: str | None = None
-    file_exists: bool = False
-    updated: str | None = None
-    invalid_entries: int = 0
-    items: list[RecommendationItem] = []
 
 
 class RecommendationFileError(ValueError):
@@ -199,15 +157,18 @@ def _parse_entries(entries: list) -> tuple[list[Recommendation], int]:
     return recommendations, invalid
 
 
+def _decision(value: str | None) -> Decision | None:
+    return Decision(value) if value is not None and value in Decision else None
+
+
 def _item(
     root: Path, recommendation: Recommendation, decisions: dict[str, str]
 ) -> RecommendationItem:
     key = recommendation.key()
-    decision = decisions.get(key)
     folder = _application_folder(root, recommendation)
     return RecommendationItem(
         key=key,
-        decision=Decision(decision) if decision in Decision else None,
+        decision=_decision(decisions.get(key)),
         folder_path=str(folder) if folder else None,
         documents=_documents(folder),
         recommendation=recommendation,

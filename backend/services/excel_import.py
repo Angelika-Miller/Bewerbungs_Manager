@@ -3,9 +3,8 @@ from io import BytesIO
 from zipfile import BadZipFile
 
 from openpyxl import load_workbook
-from pydantic import BaseModel
 
-from core.models import STATUS_LABELS, JobCreate, Status
+from models.job import STATUS_LABELS, ImportResult, JobBase, JobCreate, Status
 from repositories.base import JobRepository
 
 HEADER_ALIASES = {
@@ -21,12 +20,6 @@ HEADER_ALIASES = {
 }
 EMPTY_VALUES = {"", "-", "–", "—", "keine angabe"}
 STATUS_BY_LABEL = {label.lower(): status for status, label in STATUS_LABELS.items()}
-
-
-class ImportResult(BaseModel):
-    imported: int
-    duplicates: int
-    empty_rows: int
 
 
 class InvalidExcelError(ValueError):
@@ -68,7 +61,7 @@ def _status(value: str | None, default: Status) -> Status:
         return default
 
 
-def _duplicate_key(job: JobCreate) -> tuple[str, str]:
+def _duplicate_key(job: JobBase) -> tuple[str, str]:
     return job.company.lower(), (job.job_field or "").lower()
 
 
@@ -85,9 +78,11 @@ def _row_values(row: tuple, columns: dict[str, int]) -> dict[str, str | None]:
     }
 
 
-def _to_job(values: dict[str, str | None], default_status: Status) -> JobCreate:
+def _to_job(
+    company: str, values: dict[str, str | None], default_status: Status
+) -> JobCreate:
     return JobCreate(
-        company=values["company"],
+        company=company,
         contact_person=values.get("contact_person"),
         job_field=values.get("job_field"),
         status=_status(values.get("status"), default_status),
@@ -116,10 +111,11 @@ def read_jobs(data: bytes, default_status: Status) -> tuple[list[JobCreate], int
     empty_rows = 0
     for row in rows[1:]:
         values = _row_values(row, columns)
-        if values["company"] is None:
+        company = values["company"]
+        if company is None:
             empty_rows += 1
             continue
-        jobs.append(_to_job(values, default_status))
+        jobs.append(_to_job(company, values, default_status))
     return jobs, empty_rows
 
 

@@ -94,10 +94,10 @@ def test_documents_accept_and_dismiss(
         "Muster Software GmbH", "Junior Softwareentwicklerin C#/.NET (m/w/d)"
     )
     job_folder.mkdir()
-    (job_folder / "Lebenslauf_Angelika_Miller.pdf").write_bytes(
-        make_pdf([[(72, 780, "Lebenslauf Berufserfahrung angelika@example.com")]])
+    (job_folder / "Lebenslauf_Max_Mustermann.pdf").write_bytes(
+        make_pdf([[(72, 780, "Lebenslauf Berufserfahrung max@example.com")]])
     )
-    (job_folder / "Anschreiben_Angelika_Miller.docx").write_bytes(b"docx")
+    (job_folder / "Anschreiben_Max_Mustermann.docx").write_bytes(b"docx")
     (job_folder / "notizen.txt").write_text("wird ignoriert", encoding="utf-8")
     outside = folder.parent / "ausserhalb"
     outside.mkdir()
@@ -112,7 +112,7 @@ def test_documents_accept_and_dismiss(
 
     download = client.get(
         "/recommendations/document",
-        params={"key": first["key"], "name": "Lebenslauf_Angelika_Miller.pdf"},
+        params={"key": first["key"], "name": "Lebenslauf_Max_Mustermann.pdf"},
     )
     assert download.status_code == 200
     assert download.headers["content-type"] == "application/pdf"
@@ -125,7 +125,7 @@ def test_documents_accept_and_dismiss(
 
     ats = client.post(
         "/recommendations/ats-check",
-        params={"key": first["key"], "name": "Lebenslauf_Angelika_Miller.pdf"},
+        params={"key": first["key"], "name": "Lebenslauf_Max_Mustermann.pdf"},
     ).json()
     assert ats["page_count"] == 1
 

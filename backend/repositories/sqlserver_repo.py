@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from core.models import Job, JobCreate, Status
+from models.job import Job, JobCreate, Status
 from repositories.base import JOB_COLUMNS, JobRepository, job_to_row, row_to_job
 
 DRIVER = "ODBC Driver 18 for SQL Server"
