@@ -1,5 +1,5 @@
-import StatusBadge from './StatusBadge'
-import type { Job } from '../api/types'
+import StatusBadge from '../../components/StatusBadge'
+import type { Job } from '../../api/types'
 
 interface JobTableProps {
   jobs: Job[]

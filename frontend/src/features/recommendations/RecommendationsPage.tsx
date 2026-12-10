@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   acceptRecommendation,
@@ -7,17 +7,18 @@ import {
   getRecommendations,
   recommendationDocumentUrl,
   restoreRecommendation,
-} from '../api/client'
-import { desktop } from '../lib/desktop'
-import { errorMessage } from '../lib/errors'
-import { formatDate } from '../lib/format'
-import RecommendationCard from '../components/RecommendationCard'
-import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
+} from '../../api/client'
+import { useAsyncData } from '../../hooks/useAsyncData'
+import { desktop } from '../../lib/desktop'
+import { errorMessage } from '../../lib/errors'
+import { formatDate } from '../../lib/format'
+import RecommendationCard from './RecommendationCard'
+import RecommendationsFolderForm from './RecommendationsFolderForm'
 import type {
   RecommendationDocument,
   RecommendationItem,
-  RecommendationList,
-} from '../api/types'
+} from '../../api/types'
+import './recommendations.css'
 
 interface RecommendationsPageProps {
   onFolderSaved: () => void
@@ -27,24 +28,16 @@ type View = 'new' | 'dismissed'
 
 function RecommendationsPage({ onFolderSaved }: RecommendationsPageProps) {
   const navigate = useNavigate()
-  const [data, setData] = useState<RecommendationList | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const {
+    data,
+    error: loadError,
+    reload: load,
+  } = useAsyncData(getRecommendations, 'Laden fehlgeschlagen')
+  const [actionError, setError] = useState<string | null>(null)
+  const error = actionError ?? loadError
   const [notice, setNotice] = useState<string | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [view, setView] = useState<View>('new')
-
-  const load = useCallback(() => {
-    getRecommendations()
-      .then((list) => {
-        setData(list)
-        setError(null)
-      })
-      .catch((caught) => setError(errorMessage(caught, 'Laden fehlgeschlagen')))
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   async function run(
     item: RecommendationItem,

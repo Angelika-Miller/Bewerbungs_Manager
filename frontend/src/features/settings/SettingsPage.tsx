@@ -1,6 +1,6 @@
-import RecommendationsFolderForm from '../components/RecommendationsFolderForm'
-import StorageForm from '../components/StorageForm'
-import type { ConfigStatus } from '../api/types'
+import RecommendationsFolderForm from '../recommendations/RecommendationsFolderForm'
+import StorageForm from './StorageForm'
+import type { ConfigStatus } from '../../api/types'
 
 interface SettingsPageProps {
   config: ConfigStatus

@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
-import { getJobs } from '../api/client'
-import StatusChart from '../components/StatusChart'
-import type { StatusCount } from '../components/StatusChart'
-import { percent } from '../lib/format'
-import { STATUS_ICONS, STATUS_LABELS, STATUSES } from '../lib/status'
-import type { Job } from '../api/types'
-import type { Theme } from '../lib/theme'
+import { getJobs } from '../../api/client'
+import { useAsyncData } from '../../hooks/useAsyncData'
+import StatusChart from './StatusChart'
+import type { StatusCount } from './StatusChart'
+import { percent } from '../../lib/format'
+import { STATUS_ICONS, STATUS_LABELS, STATUSES } from '../../lib/status'
+import type { Job } from '../../api/types'
+import type { Theme } from '../../lib/theme'
+import './statistics.css'
 
 interface StatisticsPageProps {
   theme: Theme
@@ -20,14 +21,10 @@ function countByStatus(jobs: Job[]): StatusCount[] {
 }
 
 function StatisticsPage({ theme }: StatisticsPageProps) {
-  const [jobs, setJobs] = useState<Job[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    getJobs()
-      .then(setJobs)
-      .catch(() => setError('Backend nicht erreichbar'))
-  }, [])
+  const { data: jobs, error } = useAsyncData(
+    getJobs,
+    'Backend nicht erreichbar',
+  )
 
   if (error) {
     return <p role="alert">{error}</p>

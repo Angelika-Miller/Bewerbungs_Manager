@@ -1,0 +1,162 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-shell > main {
+  overflow-y: auto;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.titlebar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  height: 40px;
+  padding: 0 calc(100vw - env(titlebar-area-width, 100vw)) 0 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  user-select: none;
+  background-color: var(--color-titlebar);
+  border-bottom: 1px solid var(--color-divider);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.titlebar-logo {
+  width: 22px;
+  height: 22px;
+}
+
+.titlebar-title {
+  letter-spacing: 0.01em;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sidebar-brand img {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.layout > main {
+  overflow-y: auto;
+}
+
+.page-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.page-fill .table-scroll {
+  flex: 1 1 0;
+  min-height: 240px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  width: 248px;
+  overflow-y: auto;
+  padding: var(--space) 0.5rem;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-divider);
+}
+
+.sidebar.collapsed {
+  width: 56px;
+}
+
+.sidebar button,
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border-radius: var(--radius);
+}
+
+.sidebar button:hover,
+.sidebar-link:hover {
+  background-color: var(--color-table-header);
+}
+
+.sidebar-link.active {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+.sidebar-handbook {
+  margin-top: auto;
+}
+
+.list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  margin-bottom: var(--space);
+}
+
+.list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  margin-bottom: var(--space);
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.list-header p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .sidebar,
+  .sidebar.collapsed {
+    width: 56px;
+  }
+
+  .sidebar .sidebar-label,
+  .sidebar .sidebar-toggle {
+    display: none;
+  }
+}

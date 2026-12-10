@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import CodeBlock from '../components/CodeBlock'
+import CodeBlock from './CodeBlock'
 
 function slugify(text: string): string {
   return text

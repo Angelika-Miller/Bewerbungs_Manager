@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { setRecommendationsDir } from '../api/client'
-import { desktop } from '../lib/desktop'
-import { errorMessage } from '../lib/errors'
+import { setRecommendationsDir } from '../../api/client'
+import { desktop } from '../../lib/desktop'
+import { errorMessage } from '../../lib/errors'
+import './recommendations.css'
 
 interface RecommendationsFolderFormProps {
   current: string | null

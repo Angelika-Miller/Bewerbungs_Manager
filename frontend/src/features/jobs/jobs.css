@@ -1,0 +1,72 @@
+.detail {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.detail-header h2 {
+  margin: 0;
+}
+
+.detail > label,
+.detail > button {
+  align-self: flex-start;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.job-dialog {
+  width: min(720px, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+}
+
+.job-dialog::backdrop {
+  background-color: rgb(0 0 0 / 45%);
+}
+
+.dialog-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space);
+  margin: 0;
+  padding: calc(var(--space) * 1.5);
+}
+
+.dialog-form h2 {
+  margin: 0;
+}
+
+.dialog-form .full {
+  grid-column: 1 / -1;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .optional-column {
+    display: none;
+  }
+
+  .dialog-form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,5 @@
-import StorageForm from '../components/StorageForm'
-import type { ConfigStatus } from '../api/types'
+import StorageForm from './StorageForm'
+import type { ConfigStatus } from '../../api/types'
 
 interface SetupPageProps {
   current: ConfigStatus

@@ -11,10 +11,10 @@ import {
   YAxis,
 } from 'recharts'
 import type { BarShapeProps } from 'recharts'
-import { CHART_THEMES } from '../lib/chartTheme'
-import { downloadSvgAsPng } from '../lib/exportPng'
-import type { Status } from '../api/types'
-import type { Theme } from '../lib/theme'
+import { CHART_THEMES } from './chartTheme'
+import { downloadSvgAsPng } from './exportPng'
+import type { Status } from '../../api/types'
+import type { Theme } from '../../lib/theme'
 
 const BAR_ROW_HEIGHT = 44
 const CHART_PADDING = 40

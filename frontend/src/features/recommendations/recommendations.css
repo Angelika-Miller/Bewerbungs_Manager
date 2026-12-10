@@ -1,0 +1,80 @@
+.recommendation {
+  align-items: flex-start;
+}
+
+.recommendation .recommendation-company {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.recommendation .recommendation-reason {
+  margin-top: 0.5rem;
+  color: var(--color-text);
+}
+
+.recommendation-actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword-list li {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--color-on-primary);
+  background-color: var(--mint-100);
+  border-radius: 999px;
+}
+
+.document-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.recommendation .hint {
+  margin: 0.5rem 0 0;
+}
+
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.folder-input {
+  flex: 1;
+  min-width: 260px;
+}
+
+.folder-line {
+  margin: 0 0 var(--space);
+  color: var(--color-text-muted);
+}
+
+.folder-line code {
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .recommendation {
+    align-items: stretch;
+  }
+
+  .recommendation-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

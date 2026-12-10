@@ -1,10 +1,10 @@
-import { desktop } from '../lib/desktop'
-import { formatDate } from '../lib/format'
+import { desktop } from '../../lib/desktop'
+import { formatDate } from '../../lib/format'
 import type {
   DocumentKind,
   RecommendationDocument,
   RecommendationItem,
-} from '../api/types'
+} from '../../api/types'
 
 const DOCUMENT_LABELS: Record<DocumentKind, string> = {
   cv: 'Lebenslauf',

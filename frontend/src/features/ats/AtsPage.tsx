@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import type { ChangeEvent } from 'react'
-import { checkResume } from '../api/client'
-import { errorMessage } from '../lib/errors'
-import type { AtsResult, Severity } from '../api/types'
+import { checkResume } from '../../api/client'
+import { errorMessage } from '../../lib/errors'
+import type { AtsResult, Severity } from '../../api/types'
+import './ats.css'
 
 interface AtsLocationState {
   result?: AtsResult

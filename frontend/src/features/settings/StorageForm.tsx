@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { saveConfig } from '../api/client'
-import { errorMessage } from '../lib/errors'
-import type { ConfigStatus, StorageType } from '../api/types'
+import { saveConfig } from '../../api/client'
+import { errorMessage } from '../../lib/errors'
+import type { ConfigStatus, StorageType } from '../../api/types'
+import './settings.css'
 
 const OPTIONS: { value: StorageType; label: string; hint: string }[] = [
   {

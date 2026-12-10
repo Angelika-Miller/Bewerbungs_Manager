@@ -1,5 +1,5 @@
-import type { Status } from '../api/types'
-import type { Theme } from './theme'
+import type { Status } from '../../api/types'
+import type { Theme } from '../../lib/theme'
 
 export interface ChartTheme {
   surface: string

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, SubmitEvent } from 'react'
-import { createJob, updateJob } from '../api/client'
-import { errorMessage } from '../lib/errors'
-import StatusOptions from './StatusOptions'
-import TextField from './TextField'
-import type { Job, JobCreate, Status } from '../api/types'
+import { createJob, updateJob } from '../../api/client'
+import { errorMessage } from '../../lib/errors'
+import StatusOptions from '../../components/StatusOptions'
+import TextField from '../../components/TextField'
+import type { Job, JobCreate, Status } from '../../api/types'
 
 const DEFAULT_JOB_FIELDS = [
   'Softwareentwicklung',

@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { createJob, getJobOfferDetails, searchJobOffers } from '../api/client'
-import type { JobSearchQuery } from '../api/client'
-import { errorMessage } from '../lib/errors'
-import { formatDate } from '../lib/format'
+import {
+  createJob,
+  getJobOfferDetails,
+  searchJobOffers,
+} from '../../api/client'
+import type { JobSearchQuery } from '../../api/client'
+import { errorMessage } from '../../lib/errors'
+import { formatDate } from '../../lib/format'
 import type {
   JobCreate,
   JobOffer,
   JobOfferDetails,
   JobSearchResult,
-} from '../api/types'
+} from '../../api/types'
 
 const PAGE_SIZE = 25
 const MAX_RESULTS = 10000

@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { downloadJobsExcel, getJobs, importJobsExcel } from '../api/client'
-import { errorMessage } from '../lib/errors'
-import { EMPTY_FILTER, matchesFilter } from '../lib/filter'
-import { sortByStatus } from '../lib/status'
-import type { JobFilterValues } from '../lib/filter'
-import JobDetail from '../components/JobDetail'
-import JobFilter from '../components/JobFilter'
-import JobFormDialog from '../components/JobFormDialog'
-import JobTable from '../components/JobTable'
-import type { ImportResult, Job } from '../api/types'
+import { downloadJobsExcel, getJobs, importJobsExcel } from '../../api/client'
+import { useAsyncData } from '../../hooks/useAsyncData'
+import { errorMessage } from '../../lib/errors'
+import { EMPTY_FILTER, matchesFilter } from './filter'
+import { sortByStatus } from '../../lib/status'
+import type { JobFilterValues } from './filter'
+import JobDetail from './JobDetail'
+import JobFilter from './JobFilter'
+import JobFormDialog from './JobFormDialog'
+import JobTable from './JobTable'
+import type { ImportResult, Job } from '../../api/types'
+import './jobs.css'
 
 function upsert(jobs: Job[], saved: Job): Job[] {
   return jobs.some((job) => job.id === saved.id)
@@ -33,8 +35,10 @@ function uniqueJobFields(jobs: Job[]): string[] {
 }
 
 function JobsPage() {
-  const [jobs, setJobs] = useState<Job[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const loaded = useAsyncData(getJobs, 'Backend nicht erreichbar')
+  const jobs = loaded.data ?? []
+  const [actionError, setActionError] = useState<string | null>(null)
+  const error = actionError ?? loaded.error
   const [notice, setNotice] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const importInput = useRef<HTMLInputElement>(null)
@@ -42,19 +46,13 @@ function JobsPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [editing, setEditing] = useState<Job | 'new' | null>(null)
 
-  useEffect(() => {
-    getJobs()
-      .then(setJobs)
-      .catch(() => setError('Backend nicht erreichbar'))
-  }, [])
-
   const visibleJobs = sortByStatus(
     jobs.filter((job) => matchesFilter(job, filter)),
   )
   const selectedJob = jobs.find((job) => job.id === selectedId)
 
   function storeJob(saved: Job) {
-    setJobs((current) => upsert(current, saved))
+    loaded.update((current) => upsert(current, saved))
   }
 
   function handleSaved(saved: Job) {
@@ -69,21 +67,21 @@ function JobsPage() {
       return
     }
     setImporting(true)
-    setError(null)
+    setActionError(null)
     setNotice(null)
     try {
       const result = await importJobsExcel(file)
-      setJobs(await getJobs())
+      loaded.reload()
       setNotice(importNotice(result))
     } catch (caught) {
-      setError(errorMessage(caught, 'Excel-Import fehlgeschlagen'))
+      setActionError(errorMessage(caught, 'Excel-Import fehlgeschlagen'))
     } finally {
       setImporting(false)
     }
   }
 
   function removeJob(id: number) {
-    setJobs((current) => current.filter((job) => job.id !== id))
+    loaded.update((current) => current.filter((job) => job.id !== id))
     setSelectedId(null)
   }
 
@@ -143,7 +141,7 @@ function JobsPage() {
                 className="secondary"
                 onClick={() =>
                   downloadJobsExcel().catch(() =>
-                    setError('Excel-Export fehlgeschlagen'),
+                    setActionError('Excel-Export fehlgeschlagen'),
                   )
                 }
                 disabled={jobs.length === 0}

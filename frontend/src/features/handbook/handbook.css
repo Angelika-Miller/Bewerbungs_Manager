@@ -1,0 +1,61 @@
+.handbook {
+  max-width: 760px;
+  line-height: 1.6;
+}
+
+.handbook h2 {
+  margin-top: 0;
+  scroll-margin-top: var(--space);
+}
+
+.handbook hr {
+  margin: 1.5rem 0;
+  border: none;
+  border-top: 1px solid var(--color-divider);
+}
+
+.handbook blockquote {
+  margin: 0;
+  padding: 0.5rem var(--space);
+  background-color: var(--color-table-header);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius);
+}
+
+.handbook code {
+  padding: 0.1rem 0.35rem;
+  background-color: var(--color-table-header);
+  border-radius: 4px;
+}
+
+.code-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.code-block button {
+  align-self: flex-end;
+}
+
+.code-block pre {
+  max-height: 420px;
+  margin: 0;
+  padding: var(--space);
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background-color: var(--color-table-header);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+}
+
+.code-block pre code {
+  padding: 0;
+  background: none;
+}
+
+.handbook table {
+  width: 100%;
+}
