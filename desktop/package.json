@@ -20,6 +20,7 @@
       "main.cjs",
       "preload.cjs",
       "splash-preload.cjs",
+      "src/**",
       "splash/**",
       "build/icon.png"
     ],

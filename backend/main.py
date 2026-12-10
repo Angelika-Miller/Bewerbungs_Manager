@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from core.app_state import state
 from core.config_file import load_config
+from core.security import add_security_headers
 from routers import jobs, recommendations, settings, tools
 
 
@@ -31,6 +32,7 @@ def frontend_dir() -> Path | None:
 
 app = FastAPI(title="Bewerbungs-Manager", lifespan=lifespan)
 
+app.middleware("http")(add_security_headers)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
