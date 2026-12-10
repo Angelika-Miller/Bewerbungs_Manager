@@ -4,6 +4,7 @@
   "private": true,
   "description": "Desktop-Hülle für den Bewerbungs-Manager",
   "author": "Angelika Miller",
+  "license": "MIT",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",

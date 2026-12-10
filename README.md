@@ -1,6 +1,15 @@
 # Bewerbungs-Manager
 
-Eine Desktop-Anwendung, mit der man Bewerbungen verwaltet, auswertet und den Lebenslauf auf maschinelle Lesbarkeit prüft.
+[![CI](https://github.com/Angelika-Miller/Bewerbungs_Manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelika-Miller/Bewerbungs_Manager/actions/workflows/ci.yml)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
+
+Eine Desktop-Anwendung für Windows, mit der man Bewerbungen verwaltet, auswertet und den Lebenslauf auf maschinelle Lesbarkeit prüft. Ein Lernprojekt, um React, TypeScript, FastAPI und Electron an einer echten Anwendung zu üben.
+
+![Bewerbungsliste mit Status](docs/images/bewerbungen.png)
+
+| Statistik im dunklen Design | Empfehlungen von Claude |
+| --- | --- |
+| ![Statistik](docs/images/statistik.png) | ![Empfehlungen](docs/images/empfehlungen.png) |
 
 ## Funktionen
 
@@ -163,3 +172,7 @@ Nötig sind SQL Server (auch Express oder LocalDB), der „ODBC Driver 18 for SQ
 Die Seite „Empfehlung von Claude“ zeigt Stellen, die ein geplanter Claude-Task findet, zusammen mit einem passenden Lebenslauf und Anschreiben pro Stelle. App und Task teilen sich dafür den Ordner `Claude_Empfehlungen`.
 
 Aufbau des Ordners, Format der JSON-Dateien und Einrichtung: [docs/Claude-Empfehlungen.md](docs/Claude-Empfehlungen.md)
+
+## Lizenz
+
+[MIT](LICENSE). Die Stellensuche nutzt die öffentliche Jobbörse der Bundesagentur für Arbeit. Dieses Projekt steht in keiner Verbindung zur Bundesagentur für Arbeit oder zu Anthropic.
