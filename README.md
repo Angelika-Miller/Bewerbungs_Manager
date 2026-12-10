@@ -14,6 +14,7 @@ Eine Desktop-Anwendung, mit der man Bewerbungen verwaltet, auswertet und den Leb
 - **Oberfläche:** einklappbare Sidebar, helles und dunkles Design in der Farbpalette „Minzfrische“
 
 **Handbuch für Nutzer:** [docs/HANDBUCH.md](docs/HANDBUCH.md)
+**Ablage für Claude-Empfehlungen:** [docs/Claude-Empfehlungen.md](docs/Claude-Empfehlungen.md)
 
 ## Technik
 
@@ -22,38 +23,54 @@ Eine Desktop-Anwendung, mit der man Bewerbungen verwaltet, auswertet und den Leb
 | Oberfläche | React mit TypeScript, Vite, React Router, Recharts |
 | Logik | Python mit FastAPI, nur erreichbar auf `127.0.0.1` |
 | Desktop | Electron, Backend als PyInstaller-Programm |
-| Tests | pytest |
+| Qualität | pytest, mypy, Ruff, Vitest, ESLint, Prettier, GitHub Actions |
 
 ### Architektur
 
 - **Strategy Pattern:** Die abstrakte Klasse `JobRepository` (`backend/repositories/base.py`) beschreibt die Speicherung. `SqliteRepository`, `JsonRepository` und `SqlServerRepository` setzen sie um. Die Routen kennen nur die Schnittstelle.
 - **Singleton:** `AppState` in `backend/core/app_state.py` hält die Konfiguration und das aktive Repository. Die Datenbankverbindung wird pro Anfrage geöffnet und geschlossen.
+- **Schichten im Backend:** `routers` nehmen HTTP-Anfragen an, `services` enthalten die Logik, `repositories` speichern, `models` beschreiben die Daten. Router kennen nur Services und Modelle, nie eine konkrete Speicherung.
+- **Features im Frontend:** Jede Seite liegt mit ihren eigenen Bausteinen und ihrem CSS in `src/features/<name>`. Was mehrere Seiten nutzen, liegt in `components`, `hooks` und `lib`.
 - **Konfiguration:** `config.json` im Benutzerordner. Fehlt sie oder funktioniert die Speicherung nicht mehr, zeigt die App die Auswahl erneut.
+- **Sicherheit:** Das Backend lauscht nur auf `127.0.0.1` und sendet eine Content Security Policy. Das Electron-Fenster läuft mit `contextIsolation` und `sandbox` und darf nicht auf fremde Seiten navigieren.
 
 ## Projektstruktur
 
 ```
 bewerbungs-manager/
-  backend/                Python mit FastAPI
-    main.py               App zusammenbauen, Router einbinden
-    run.py                Start für das gepackte Programm
-    core/                 Konfiguration, Datenmodelle, aktives Repository
-    repositories/         Speicherung: SQLite, JSON, SQL Server (Strategy Pattern)
-    routers/              HTTP-Routen, nach Thema getrennt
-    services/             Logik: ATS-Prüfung, Excel, Stellensuche, Empfehlungen
-    tests/                pytest
-  frontend/               React mit TypeScript
+  backend/                    Python mit FastAPI
+    main.py                   App zusammenbauen, Router einbinden
+    run.py                    Start für das gepackte Programm
+    core/                     Konfigurationsdatei, aktives Repository, Abhängigkeiten, Sicherheit
+    models/                   Pydantic-Modelle: Bewerbung, Konfiguration, Empfehlung, ATS, Stellensuche
+    repositories/             Speicherung: SQLite, JSON, SQL Server (Strategy Pattern)
+    routers/                  HTTP-Routen, nach Thema getrennt
+    services/                 Logik: ATS-Prüfung, Excel, Stellensuche, Empfehlungen
+    tests/                    pytest
+  frontend/                   React mit TypeScript
     src/
-      api/                Aufrufe ans Backend und gemeinsame Typen
-      components/         wiederverwendbare Bausteine (Sidebar, Dialog, Badge)
-      pages/              eine Datei pro Seite der Navigation
-      lib/                Hilfsfunktionen ohne Oberfläche
-      hooks/              eigene React-Hooks
-      styles/             globales CSS mit Farbvariablen
-      assets/             Logo und Icons
-  desktop/                Electron-Hülle, Icon, Installer-Einstellungen
-  docs/                   Handbuch und Terminal-Befehle
-  scripts/                Build-Skript für den Installer
+      api/                    Aufrufe ans Backend und gemeinsame Typen
+      features/               ein Ordner pro Seite, mit eigenen Bausteinen und CSS
+        jobs/                 Bewerbungen: Liste, Filter, Detail, Formular
+        job-search/           Stellensuche
+        recommendations/      Empfehlung von Claude
+        statistics/           Statistik und Diagramm
+        ats/                  ATS-Prüfung
+        settings/             Einrichtung und Einstellungen
+        handbook/             Handbuch in der App
+      components/             gemeinsame Bausteine: Sidebar, Titelleiste, Badge, Eingabefeld
+      hooks/                  eigene React-Hooks, zum Beispiel useAsyncData
+      lib/                    Hilfsfunktionen ohne Oberfläche
+      styles/                 Farbvariablen, Grundstile, Layout
+      test/                   Testdaten für Vitest
+      assets/                 Logo und Icons
+  desktop/                    Electron
+    main.cjs                  Einstieg, verbindet die Module
+    src/                      Backend-Prozess, Fenster, Startfenster, IPC, Einstellungen
+    splash/                   Startfenster mit Ladebalken und Fehleransicht
+  docs/                       Handbuch, Claude-Empfehlungen, Terminal-Befehle
+  scripts/                    Build-Skript für den Installer
+  .github/workflows/          automatische Prüfung bei jedem Push
 ```
 
 ## Datenschutz
@@ -105,12 +122,17 @@ Dann `http://localhost:5173` öffnen. Die API-Beschreibung liegt unter `http://1
 ```powershell
 cd backend
 python -m pytest
+python -m mypy .
 ruff check .
+ruff format --check .
 
 cd ..\frontend
 npm run lint
+npm test
 npm run build
 ```
+
+Dieselben Prüfungen laufen bei jedem Push automatisch auf GitHub (`.github/workflows/ci.yml`).
 
 ### Als Desktop-App starten (ohne Installer)
 
@@ -138,46 +160,6 @@ Nötig sind SQL Server (auch Express oder LocalDB), der „ODBC Driver 18 for SQ
 
 ## Empfehlungen von Claude
 
-Die Seite „Empfehlung von Claude“ zeigt Stellen, die ein geplanter Claude-Task findet, zusammen mit einem passenden Lebenslauf und Anschreiben pro Stelle.
+Die Seite „Empfehlung von Claude“ zeigt Stellen, die ein geplanter Claude-Task findet, zusammen mit einem passenden Lebenslauf und Anschreiben pro Stelle. App und Task teilen sich dafür den Ordner `Claude_Empfehlungen`.
 
-Beim ersten Öffnen wählst du, wo der Ordner `Claude_Empfehlungen` liegen soll. Die App legt ihn an und merkt sich den Pfad in der `config.json`. Ändern lässt er sich unter „Einstellungen“.
-
-```
-Claude_Empfehlungen/
-  claude-empfehlungen.json          von Claude gepflegt
-  claude-empfehlungen-status.json   von der App gepflegt (übernommen, verworfen)
-  Muster_GmbH_Junior_Entwicklerin_(mwd)/
-    Lebenslauf_Angelika_Miller.docx
-    Lebenslauf_Angelika_Miller.pdf
-    Anschreiben_Angelika_Miller.docx
-    Anschreiben_Angelika_Miller.pdf
-```
-
-Die App zeigt alle `.pdf`- und `.docx`-Dateien im Unterordner, deren Name mit „Lebenslauf“ oder „Anschreiben“ beginnt. Einen Lebenslauf als PDF kann sie direkt mit der ATS-Prüfung testen.
-
-Format von `claude-empfehlungen.json`:
-
-```json
-{
-  "updated": "2026-11-27T06:40:00+01:00",
-  "recommendations": [
-    {
-      "id": "Referenznummer oder Link",
-      "company": "Firma (Pflichtfeld)",
-      "title": "Stellentitel",
-      "location": "Ort",
-      "url": "Link zur Anzeige",
-      "working_hours": "Vollzeit, hybrid",
-      "salary": "48.000 bis 52.000 €",
-      "reason": "Warum die Stelle passt",
-      "keywords": ["C#", ".NET", "SQL"],
-      "cv_layout": "einspaltig",
-      "folder": "Muster_GmbH_Junior_Entwicklerin_(mwd)",
-      "source": "Stepstone",
-      "found_at": "2026-11-27"
-    }
-  ]
-}
-```
-
-Nur `company` ist Pflicht. Ohne `id` dient `url` oder Firma plus Titel als Kennung. Ohne `folder` bildet die App den Ordnernamen aus Firma und Titel: Zeichen `<>:"/\|?*` entfallen, Leerzeichen werden zu `_`, höchstens 80 Zeichen.
+Aufbau des Ordners, Format der JSON-Dateien und Einrichtung: [docs/Claude-Empfehlungen.md](docs/Claude-Empfehlungen.md)

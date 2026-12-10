@@ -28,9 +28,12 @@ Es läuft, wenn dort http://localhost:5173 steht. Diese Adresse im Browser öffn
 ```
 cd backend
 python -m pytest
+python -m mypy .
 ruff check .
+ruff format --check .
 cd ..\frontend
 npm run lint
+npm test
 npm run build
 ```
 
